@@ -14,7 +14,6 @@ import {
 import { useNavigate } from '@umijs/max';
 import { Card, Image, message, Modal, Progress, Space, Upload } from 'antd';
 import { useCallback, useState } from 'react';
-
 /**
  * 新建资产页面
  * 提供资产创建表单和相关验证
