@@ -8,7 +8,7 @@ export async function postAdd(
   body: BOSS.ProductAddRequest,
   options?: { [key: string]: any },
 ) {
-  return request<BOSS.RBoolean>('/boss/payment/product/add', {
+  return request<BOSS.RBoolean>(`${BASE_URL}/boss/payment/product/add`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -23,14 +23,17 @@ export async function postList(
   body: BOSS.ProductListRequest,
   options?: { [key: string]: any },
 ) {
-  return request<BOSS.RIPageProductDTO>('/boss/payment/product/list', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
+  return request<BOSS.RIPageProductDTO>(
+    `${BASE_URL}/boss/payment/product/list`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      data: body,
+      ...(options || {}),
     },
-    data: body,
-    ...(options || {}),
-  });
+  );
 }
 
 /** 资产更新 POST /boss/payment/product/update */
@@ -38,7 +41,7 @@ export async function postUpdate(
   body: BOSS.ProductUpdateRequest,
   options?: { [key: string]: any },
 ) {
-  return request<BOSS.RBoolean>('/boss/payment/product/update', {
+  return request<BOSS.RBoolean>(`${BASE_URL}/boss/payment/product/update`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

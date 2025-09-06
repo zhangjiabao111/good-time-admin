@@ -27,6 +27,6 @@ services.forEach((service) => {
     mock: false,
     generateType: true,
     generateHooks: true,
-    // apiPrefix: "BASE_URL",
+    apiPrefix: 'BASE_URL',
   });
 });

@@ -8,7 +8,7 @@ export async function postUserImagesUpdate(
   body: USER.FileUploadArrayRequest,
   options?: { [key: string]: any },
 ) {
-  return request<string[]>('/user/images/update', {
+  return request<string[]>(`${BASE_URL}/user/images/update`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
