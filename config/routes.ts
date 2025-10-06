@@ -23,6 +23,46 @@ const routes = [
       },
     ],
   },
+  {
+    name: '线下活动',
+    path: '/operation',
+    icon: 'SettingOutlined',
+    routes: [
+      {
+        name: '活动列表',
+        path: '/operation/activityList',
+        component: './ActivityList',
+        hideInBreadcrumb: true,
+      },
+      {
+        name: '发布新活动',
+        path: '/operation/activityCreate',
+        component: './ActivityCreate',
+        hideInBreadcrumb: true,
+        hideInMenu: true,
+      },
+      {
+        name: '开放活动城市',
+        path: '/operation/cityConfig',
+        component: './CityConfig',
+        hideInBreadcrumb: true,
+      },
+      {
+        name: '新增城市配置',
+        path: '/operation/cityCreate',
+        component: './CityCreate',
+        hideInBreadcrumb: true,
+        hideInMenu: true,
+      },
+      {
+        name: '活动详情',
+        path: '/operation/activityDetail/:id',
+        component: './ActivityDetail',
+        hideInBreadcrumb: true,
+        hideInMenu: true,
+      },
+    ],
+  },
 ];
 
 export default routes;

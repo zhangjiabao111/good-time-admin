@@ -12,6 +12,7 @@ export default defineConfig({
   routes,
   npmClient: 'pnpm',
   styledComponents: {},
+  mock: {},
   proxy: {
     // 主业务服务
     '/boss': {
