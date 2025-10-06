@@ -1,7 +1,7 @@
 // @ts-ignore
 /* eslint-disable */
 import { request } from '@umijs/max';
-const BASE_URL = 'http://yuanshix.top:18083';
+const BASE_URL = 'https://yuanshix.top';
 
 /** 增加资产 POST /boss/payment/product/add */
 export async function postAdd(
