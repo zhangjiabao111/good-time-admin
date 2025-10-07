@@ -351,6 +351,9 @@ const ActivityListPage: React.FC = () => {
         rowKey="id"
         search={{
           labelWidth: 'auto',
+          defaultCollapsed: false,
+          searchText: '搜索',
+          resetText: '重置',
           optionRender: ({ searchText, resetText }, { form }) => [
             <Button key="search" type="primary" onClick={() => form?.submit()}>
               {searchText}
