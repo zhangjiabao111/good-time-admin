@@ -1,6 +1,6 @@
 import { ASSET_SUB_TYPE_OPTIONS, ASSET_TYPE_OPTIONS } from '@/constants';
 import { postAdd } from '@/services/admin/bosszichanzhifumokuai';
-import { postUserImagesUpdate } from '@/services/user/yonghumokuai';
+import { postBatchUpload } from '@/services/user/batchUpload';
 import type { CreateAssetParams } from '@/types/asset';
 import { UploadOutlined } from '@ant-design/icons';
 import {
@@ -14,7 +14,6 @@ import {
 import { useNavigate } from '@umijs/max';
 import { Card, Image, message, Modal, Progress, Space, Upload } from 'antd';
 import { useCallback, useState } from 'react';
-
 /**
  * 新建资产页面
  * 提供资产创建表单和相关验证
@@ -101,27 +100,12 @@ const NewAsset: React.FC = () => {
         });
       }, 200);
 
-      // 将文件转换为字节数组
-      const arrayBuffer = await file.arrayBuffer();
-      const uint8Array = new Uint8Array(arrayBuffer);
-      const fileContent = Array.from(uint8Array);
+      // 使用FormData格式上传文件
+      const formData = new FormData();
+      formData.append('files', file);
 
-      // 准备上传数据
-      const uploadData = {
-        files: [
-          {
-            fileName: file.name,
-            contentType: file.type,
-            fileSize: file.size,
-            fileContent: fileContent,
-            extension: file.name.split('.').pop(),
-            isMiniAppUpload: false,
-          },
-        ],
-      };
-
-      // 调用上传API
-      const response = await postUserImagesUpdate(uploadData);
+      // 调用批量上传API
+      const response = await postBatchUpload(formData);
 
       clearInterval(progressInterval);
       setUploadProgress(100);
@@ -223,11 +207,28 @@ const NewAsset: React.FC = () => {
           <ProFormDigit
             name="price"
             label="价格（元）"
-            min={0}
+            min={0.01}
             precision={2}
             rules={[
               { required: true, message: '请输入价格' },
-              { min: 0.01, message: '价格必须大于0' },
+              {
+                type: 'number',
+                min: 0.01,
+                message: '价格必须大于0.01元',
+              },
+              {
+                validator: (_, value) => {
+                  if (value && value <= 0) {
+                    return Promise.reject(new Error('价格必须大于0'));
+                  }
+                  if (value && !/^\d+(\.\d{1,2})?$/.test(value.toString())) {
+                    return Promise.reject(
+                      new Error('价格格式不正确，最多保留2位小数'),
+                    );
+                  }
+                  return Promise.resolve();
+                },
+              },
             ]}
             placeholder="请输入价格"
             fieldProps={{
@@ -242,7 +243,24 @@ const NewAsset: React.FC = () => {
             min={1}
             rules={[
               { required: true, message: '请输入最少购买数量' },
-              { min: 1, message: '最少购买数量不能小于1' },
+              {
+                type: 'number',
+                min: 1,
+                message: '最少购买数量不能小于1',
+              },
+              {
+                validator: (_, value) => {
+                  if (value && value < 1) {
+                    return Promise.reject(
+                      new Error('最少购买数量必须大于等于1'),
+                    );
+                  }
+                  if (value && !Number.isInteger(value)) {
+                    return Promise.reject(new Error('购买数量必须为整数'));
+                  }
+                  return Promise.resolve();
+                },
+              },
             ]}
             placeholder="请输入最少购买数量"
           />
@@ -253,13 +271,40 @@ const NewAsset: React.FC = () => {
             min={1}
             rules={[
               { required: true, message: '请输入最多购买数量' },
-              { min: 1, message: '最多购买数量不能小于1' },
+              {
+                type: 'number',
+                min: 1,
+                message: '最多购买数量不能小于1',
+              },
+              {
+                validator: (_, value) => {
+                  if (value && value < 1) {
+                    return Promise.reject(
+                      new Error('最多购买数量必须大于等于1'),
+                    );
+                  }
+                  if (value && !Number.isInteger(value)) {
+                    return Promise.reject(new Error('购买数量必须为整数'));
+                  }
+                  return Promise.resolve();
+                },
+              },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  const minNum = getFieldValue('minNum');
+                  if (value && minNum && value < minNum) {
+                    return Promise.reject(
+                      new Error('最多购买数量不能小于最少购买数量'),
+                    );
+                  }
+                  return Promise.resolve();
+                },
+              }),
             ]}
             placeholder="请输入最多购买数量"
             dependencies={['minNum']}
             fieldProps={{
               onChange: (value) => {
-                // 可以在这里添加与minNum的比较逻辑
                 console.log('最多购买数量:', value);
               },
             }}

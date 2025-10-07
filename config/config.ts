@@ -12,6 +12,7 @@ export default defineConfig({
   routes,
   npmClient: 'pnpm',
   styledComponents: {},
+  mock: {},
   proxy: {
     // 主业务服务
     '/boss': {
@@ -21,6 +22,11 @@ export default defineConfig({
     // 用户服务
     '/user': {
       target: 'http://yuanshix.top:18081',
+      changeOrigin: true,
+    },
+    // 线下活动相关接口
+    '/bossOfflineEvent': {
+      target: 'http://yuanshix.top:18083',
       changeOrigin: true,
     },
   },
