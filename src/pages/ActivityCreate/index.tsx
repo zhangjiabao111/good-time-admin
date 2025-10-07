@@ -49,7 +49,7 @@ const ActivityCreatePage: React.FC = () => {
   // 保存活动
   const handleSave = async (values: Activity) => {
     try {
-      await request('/offlineEvent/create', {
+      await request('/bossOfflineEvent/backEndCreate', {
         method: 'POST',
         data: values,
       });

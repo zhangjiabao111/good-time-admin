@@ -66,7 +66,7 @@ const CityCreatePage: React.FC = () => {
   // 保存城市配置
   const handleSave = async (values: CityConfig) => {
     try {
-      await request('/offlineEvent/offlineCities', {
+      await request('/bossOfflineEvent/offlineCities', {
         method: 'POST',
         data: values,
       });

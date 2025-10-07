@@ -24,6 +24,11 @@ export default defineConfig({
       target: 'http://yuanshix.top:18081',
       changeOrigin: true,
     },
+    // 线下活动相关接口
+    '/bossOfflineEvent': {
+      target: 'http://yuanshix.top:18083',
+      changeOrigin: true,
+    },
   },
   antd: {
     // 主题配置 - 只保留颜色

@@ -47,7 +47,7 @@ const ActivityListPage: React.FC = () => {
   const fetchActivities = async () => {
     setLoading(true);
     try {
-      const response = await request('/offlineEvent/query/page', {
+      const response = await request('/bossOfflineEvent/boss/page', {
         method: 'GET',
       });
       setDataSource(response.data || []);
@@ -75,7 +75,7 @@ const ActivityListPage: React.FC = () => {
   // 删除活动
   const handleDelete = async (id: number) => {
     try {
-      await request(`/offlineEvent/${id}`, {
+      await request(`/bossOfflineEvent/activities/${id}`, {
         method: 'DELETE',
       });
       message.success('删除成功');

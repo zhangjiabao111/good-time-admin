@@ -18,7 +18,7 @@ export const cityConfigApi = {
     return request<{
       data: CityConfig[];
       total: number;
-    }>('/offlineEvent/offlineCities', {
+    }>('/bossOfflineEvent/offlineCities', {
       method: 'GET',
       params,
     });
@@ -79,7 +79,7 @@ export const cityConfigApi = {
 
   // 获取启用的城市列表（用于其他模块）
   getEnabledCities: () => {
-    return request<CityConfig[]>('/offlineEvent/offlineCities', {
+    return request<CityConfig[]>('/bossOfflineEvent/offlineCities', {
       method: 'GET',
       params: { isEnabled: true },
     });

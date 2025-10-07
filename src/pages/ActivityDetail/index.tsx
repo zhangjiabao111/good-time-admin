@@ -51,8 +51,9 @@ const ActivityDetailPage: React.FC = () => {
   const fetchActivityDetail = async () => {
     setLoading(true);
     try {
-      const response = await request(`/offlineEvent/detail/${id}`, {
+      const response = await request(`/bossOfflineEvent/detail`, {
         method: 'GET',
+        params: { id },
       });
       setActivity(response.data);
     } catch (error) {
