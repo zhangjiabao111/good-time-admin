@@ -208,6 +208,7 @@ const ActivityListPage: React.FC = () => {
       key: 'participants',
       width: 100,
       hideInSearch: true,
+      search: false,
       render: (_: any, record: Activity) => (
         <div>
           <div>
@@ -224,6 +225,7 @@ const ActivityListPage: React.FC = () => {
       key: 'fee',
       width: 100,
       hideInSearch: true,
+      search: false,
       render: (_: any, record: Activity) => (
         <div>
           {record.isFree ? (
@@ -247,6 +249,7 @@ const ActivityListPage: React.FC = () => {
       key: 'countdown',
       width: 120,
       hideInSearch: true,
+      search: false,
       render: (_: any, record: Activity) => {
         const countdown = getCountdown(record.endTime);
         return (
@@ -266,6 +269,7 @@ const ActivityListPage: React.FC = () => {
       key: 'action',
       width: 200,
       hideInSearch: true,
+      search: false,
       render: (_: any, record: Activity) => (
         <Space>
           <Button
