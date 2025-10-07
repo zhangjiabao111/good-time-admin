@@ -360,64 +360,6 @@ const ActivityListPage: React.FC = () => {
             </Button>,
           ],
         }}
-        form={{
-          // 添加搜索表单字段
-          initialValues: {},
-        }}
-        params={
-          {
-            // 搜索参数
-          }
-        }
-        request={async (params) => {
-          // 这里可以根据搜索条件过滤数据
-          return {
-            data: dataSource.filter((item) => {
-              let match = true;
-
-              // 活动标题搜索
-              if (
-                params.title &&
-                !item.title.toLowerCase().includes(params.title.toLowerCase())
-              ) {
-                match = false;
-              }
-
-              // 活动地点搜索
-              if (
-                params.location &&
-                !item.location
-                  .toLowerCase()
-                  .includes(params.location.toLowerCase())
-              ) {
-                match = false;
-              }
-
-              // 活动状态搜索
-              if (params.status && item.status !== params.status) {
-                match = false;
-              }
-
-              // 活动时间搜索
-              if (params.startTime && params.endTime) {
-                const activityStartTime = new Date(item.startTime);
-                const searchStartTime = new Date(params.startTime);
-                const searchEndTime = new Date(params.endTime);
-
-                if (
-                  activityStartTime < searchStartTime ||
-                  activityStartTime > searchEndTime
-                ) {
-                  match = false;
-                }
-              }
-
-              return match;
-            }),
-            success: true,
-            total: dataSource.length,
-          };
-        }}
         pagination={{
           defaultPageSize: 10,
           showSizeChanger: true,
