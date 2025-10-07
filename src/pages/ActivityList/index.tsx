@@ -354,6 +354,7 @@ const ActivityListPage: React.FC = () => {
           defaultCollapsed: false,
           searchText: '搜索',
           resetText: '重置',
+          span: 6,
           optionRender: ({ searchText, resetText }, { form }) => [
             <Button key="search" type="primary" onClick={() => form?.submit()}>
               {searchText}
