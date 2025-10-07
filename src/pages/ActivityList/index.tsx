@@ -354,19 +354,8 @@ const ActivityListPage: React.FC = () => {
         loading={loading}
         rowKey="id"
         search={{
-          labelWidth: 'auto',
-          defaultCollapsed: false,
-          searchText: '搜索',
-          resetText: '重置',
-          span: 6,
-          optionRender: ({ searchText, resetText }, { form }) => [
-            <Button key="search" type="primary" onClick={() => form?.submit()}>
-              {searchText}
-            </Button>,
-            <Button key="reset" onClick={() => form?.resetFields()}>
-              {resetText}
-            </Button>,
-          ],
+          collapsed: false,
+          collapseRender: false,
         }}
         pagination={{
           defaultPageSize: 10,
