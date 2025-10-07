@@ -7,7 +7,7 @@ import {
 } from '@ant-design/pro-components';
 import { request, useNavigate } from '@umijs/max';
 import { Card, Space, message } from 'antd';
-import React from 'react';
+import React, { useState } from 'react';
 
 // 城市配置数据类型
 interface CityConfig {
@@ -62,6 +62,8 @@ const CITY_OPTIONS = [
 
 const CityCreatePage: React.FC = () => {
   const navigate = useNavigate();
+  const [form] = ProForm.useForm();
+  const [, setSelectedCityCode] = useState<string>('');
 
   // 保存城市配置
   const handleSave = async (values: CityConfig) => {
@@ -82,10 +84,23 @@ const CityCreatePage: React.FC = () => {
     navigate('/operation/cityConfig');
   };
 
+  // 处理城市选择变化
+  const handleCityChange = (value: string) => {
+    const selectedCity = CITY_OPTIONS.find((city) => city.value === value);
+    if (selectedCity) {
+      setSelectedCityCode(selectedCity.value);
+      form.setFieldsValue({
+        cityCode: selectedCity.value,
+        cityName: selectedCity.name,
+      });
+    }
+  };
+
   return (
     <PageContainer title="新增城市配置" onBack={handleBack}>
       <Card>
         <ProForm<CityConfig>
+          form={form}
           onFinish={handleSave}
           submitter={{
             searchConfig: {
@@ -115,15 +130,7 @@ const CityCreatePage: React.FC = () => {
                 (option?.label ?? '')
                   .toLowerCase()
                   .includes(input.toLowerCase()),
-              onChange: (value: string) => {
-                // 当选择城市时，自动填充城市代码
-                const selectedCity = CITY_OPTIONS.find(
-                  (city) => city.value === value,
-                );
-                if (selectedCity) {
-                  // 这里需要手动设置表单值，但由于ProForm的限制，我们使用dependencies
-                }
-              },
+              onChange: handleCityChange,
             }}
             colProps={{ span: 12 }}
           />

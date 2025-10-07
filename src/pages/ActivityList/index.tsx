@@ -124,6 +124,7 @@ const ActivityListPage: React.FC = () => {
       dataIndex: 'images',
       key: 'images',
       width: 120,
+      hideInSearch: true,
       render: (_: any, record: Activity) => (
         <Image.PreviewGroup>
           <Space>
@@ -146,12 +147,23 @@ const ActivityListPage: React.FC = () => {
       key: 'title',
       width: 200,
       ellipsis: true,
+      hideInSearch: false,
     },
     {
       title: '活动时间',
       dataIndex: 'startTime',
       key: 'startTime',
       width: 150,
+      hideInSearch: false,
+      valueType: 'dateRange',
+      search: {
+        transform: (value: any) => {
+          return {
+            startTime: value?.[0],
+            endTime: value?.[1],
+          };
+        },
+      },
       render: (_: any, record: Activity) => formatTime(record.startTime),
     },
     {
@@ -160,11 +172,42 @@ const ActivityListPage: React.FC = () => {
       key: 'location',
       width: 120,
       ellipsis: true,
+      hideInSearch: false,
+    },
+    {
+      title: '活动状态',
+      dataIndex: 'status',
+      key: 'status',
+      width: 100,
+      hideInSearch: false,
+      valueType: 'select',
+      valueEnum: {
+        pending: { text: '待审批', status: 'Default' },
+        approved: { text: '已审批', status: 'Success' },
+        rejected: { text: '已拒绝', status: 'Error' },
+        ongoing: { text: '进行中', status: 'Processing' },
+        ended: { text: '已结束', status: 'Default' },
+      },
+      render: (_: any, record: Activity) => {
+        const statusMap = {
+          pending: { color: 'orange', text: '待审批' },
+          approved: { color: 'green', text: '已通过' },
+          rejected: { color: 'red', text: '已拒绝' },
+          ongoing: { color: 'blue', text: '进行中' },
+          ended: { color: 'gray', text: '已结束' },
+        };
+        const config = statusMap[record.status as keyof typeof statusMap] || {
+          color: 'default',
+          text: record.status,
+        };
+        return <Tag color={config.color}>{config.text}</Tag>;
+      },
     },
     {
       title: '人数',
       key: 'participants',
       width: 100,
+      hideInSearch: true,
       render: (_: any, record: Activity) => (
         <div>
           <div>
@@ -180,6 +223,7 @@ const ActivityListPage: React.FC = () => {
       title: '费用',
       key: 'fee',
       width: 100,
+      hideInSearch: true,
       render: (_: any, record: Activity) => (
         <div>
           {record.isFree ? (
@@ -198,30 +242,11 @@ const ActivityListPage: React.FC = () => {
       ),
     },
     {
-      title: '活动状态',
-      dataIndex: 'status',
-      key: 'status',
-      width: 100,
-      render: (_: any, record: Activity) => {
-        const statusMap = {
-          pending: { color: 'orange', text: '待审批' },
-          approved: { color: 'green', text: '已通过' },
-          rejected: { color: 'red', text: '已拒绝' },
-          ongoing: { color: 'blue', text: '进行中' },
-          ended: { color: 'gray', text: '已结束' },
-        };
-        const config = statusMap[record.status as keyof typeof statusMap] || {
-          color: 'default',
-          text: record.status,
-        };
-        return <Tag color={config.color}>{config.text}</Tag>;
-      },
-    },
-    {
       title: '倒计时',
       dataIndex: 'endTime',
       key: 'countdown',
       width: 120,
+      hideInSearch: true,
       render: (_: any, record: Activity) => {
         const countdown = getCountdown(record.endTime);
         return (
@@ -240,6 +265,7 @@ const ActivityListPage: React.FC = () => {
       title: '操作',
       key: 'action',
       width: 200,
+      hideInSearch: true,
       render: (_: any, record: Activity) => (
         <Space>
           <Button
@@ -333,6 +359,64 @@ const ActivityListPage: React.FC = () => {
               {resetText}
             </Button>,
           ],
+        }}
+        form={{
+          // 添加搜索表单字段
+          initialValues: {},
+        }}
+        params={
+          {
+            // 搜索参数
+          }
+        }
+        request={async (params) => {
+          // 这里可以根据搜索条件过滤数据
+          return {
+            data: dataSource.filter((item) => {
+              let match = true;
+
+              // 活动标题搜索
+              if (
+                params.title &&
+                !item.title.toLowerCase().includes(params.title.toLowerCase())
+              ) {
+                match = false;
+              }
+
+              // 活动地点搜索
+              if (
+                params.location &&
+                !item.location
+                  .toLowerCase()
+                  .includes(params.location.toLowerCase())
+              ) {
+                match = false;
+              }
+
+              // 活动状态搜索
+              if (params.status && item.status !== params.status) {
+                match = false;
+              }
+
+              // 活动时间搜索
+              if (params.startTime && params.endTime) {
+                const activityStartTime = new Date(item.startTime);
+                const searchStartTime = new Date(params.startTime);
+                const searchEndTime = new Date(params.endTime);
+
+                if (
+                  activityStartTime < searchStartTime ||
+                  activityStartTime > searchEndTime
+                ) {
+                  match = false;
+                }
+              }
+
+              return match;
+            }),
+            success: true,
+            total: dataSource.length,
+          };
         }}
         pagination={{
           defaultPageSize: 10,
