@@ -63,6 +63,33 @@ const routes = [
       },
     ],
   },
+  {
+    name: '消息管理',
+    path: '/messageManagement',
+    icon: 'MessageOutlined',
+    routes: [
+      {
+        name: '消息列表',
+        path: '/messageManagement',
+        component: './MessageManagement',
+        hideInBreadcrumb: true,
+      },
+      {
+        name: '新建消息',
+        path: '/messageManagement/messageCreate',
+        component: './MessageManagement/MessageCreate',
+        hideInBreadcrumb: true,
+        hideInMenu: true,
+      },
+      {
+        name: '编辑消息',
+        path: '/messageManagement/messageEdit/:id',
+        component: './MessageManagement/MessageEdit',
+        hideInBreadcrumb: true,
+        hideInMenu: true,
+      },
+    ],
+  },
 ];
 
 export default routes;
