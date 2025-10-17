@@ -66,6 +66,14 @@ export class MessageService {
     });
   }
 
+  // 获取消息详情 (新接口)
+  static async getMessageDetailNew(id: number): Promise<Message> {
+    return request('/message/detail', {
+      method: 'GET',
+      params: { id },
+    });
+  }
+
   // 新增消息
   static async addMessage(data: Partial<Message>): Promise<{ id: number }> {
     return request('/message/add', {
