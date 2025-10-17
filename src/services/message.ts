@@ -1,3 +1,4 @@
+import { MESSAGE_API, UPLOAD_API, USER_API } from '@/config/apiEndpoints';
 import { request } from '@umijs/max';
 
 // 消息数据类型
@@ -53,49 +54,117 @@ export class MessageService {
   static async queryMessagePage(
     params: MessageQueryParams,
   ): Promise<MessagePageResponse> {
-    return request('/message/query/page', {
-      method: 'POST',
-      data: params,
-    });
+    try {
+      const response = await request(MESSAGE_API.QUERY_PAGE, {
+        method: 'POST',
+        data: params,
+      });
+
+      // 统一处理响应格式
+      if (response.code === 200) {
+        return {
+          data: response.data?.records || response.data?.list || [],
+          total: response.data?.total || 0,
+          current: params.current || 1,
+          pageSize: params.pageSize || 10,
+        };
+      } else {
+        throw new Error(response.msg || '查询消息列表失败');
+      }
+    } catch (error) {
+      console.error('查询消息列表失败:', error);
+      throw error;
+    }
   }
 
   // 获取消息详情
   static async getMessageDetail(id: number): Promise<Message> {
-    return request(`/message/detail/${id}`, {
-      method: 'GET',
-    });
+    try {
+      const response = await request(`${MESSAGE_API.DETAIL}/${id}`, {
+        method: 'GET',
+      });
+
+      if (response.code === 200) {
+        return response.data;
+      } else {
+        throw new Error(response.msg || '获取消息详情失败');
+      }
+    } catch (error) {
+      console.error('获取消息详情失败:', error);
+      throw error;
+    }
   }
 
   // 获取消息详情 (新接口)
   static async getMessageDetailNew(id: number): Promise<Message> {
-    return request('/message/detail', {
-      method: 'GET',
-      params: { id },
-    });
+    try {
+      const response = await request(MESSAGE_API.DETAIL, {
+        method: 'GET',
+        params: { id },
+      });
+
+      if (response.code === 200) {
+        return response.data;
+      } else {
+        throw new Error(response.msg || '获取消息详情失败');
+      }
+    } catch (error) {
+      console.error('获取消息详情失败:', error);
+      throw error;
+    }
   }
 
   // 新增消息
   static async addMessage(data: Partial<Message>): Promise<{ id: number }> {
-    return request('/message/add', {
-      method: 'POST',
-      data,
-    });
+    try {
+      const response = await request(MESSAGE_API.ADD, {
+        method: 'POST',
+        data,
+      });
+
+      if (response.code === 200) {
+        return { id: response.data?.id || response.data };
+      } else {
+        throw new Error(response.msg || '新增消息失败');
+      }
+    } catch (error) {
+      console.error('新增消息失败:', error);
+      throw error;
+    }
   }
 
   // 更新消息
   static async updateMessage(data: Partial<Message>): Promise<void> {
-    return request('/message/update', {
-      method: 'POST',
-      data,
-    });
+    try {
+      const response = await request(MESSAGE_API.UPDATE, {
+        method: 'POST',
+        data,
+      });
+
+      if (response.code !== 200) {
+        throw new Error(response.msg || '更新消息失败');
+      }
+    } catch (error) {
+      console.error('更新消息失败:', error);
+      throw error;
+    }
   }
 
   // 删除消息
   static async deleteMessage(id: number): Promise<void> {
-    return request('/message/delete', {
-      method: 'POST',
-      data: { id },
-    });
+    try {
+      const response = await request(MESSAGE_API.DELETE, {
+        method: 'POST',
+        data: { id },
+      });
+
+      if (response.code !== 200) {
+        throw new Error(response.msg || '删除消息失败');
+      }
+    } catch (error) {
+      console.error('删除消息失败:', error);
+      throw error;
+    }
   }
 
   // 发送消息
@@ -104,10 +173,19 @@ export class MessageService {
     targetUsers?: number[];
     targetType: 'all' | 'specific' | 'multiple';
   }): Promise<void> {
-    return request('/message/send', {
-      method: 'POST',
-      data,
-    });
+    try {
+      const response = await request(MESSAGE_API.SEND, {
+        method: 'POST',
+        data,
+      });
+
+      if (response.code !== 200) {
+        throw new Error(response.msg || '发送消息失败');
+      }
+    } catch (error) {
+      console.error('发送消息失败:', error);
+      throw error;
+    }
   }
 
   // 获取用户列表
@@ -116,48 +194,53 @@ export class MessageService {
     pageSize?: number;
     keyword?: string;
   }): Promise<{ data: User[]; total: number }> {
-    return request('/user/list', {
-      method: 'GET',
-      params,
-    });
+    try {
+      const response = await request(USER_API.LIST, {
+        method: 'GET',
+        params,
+      });
+
+      if (response.code === 200) {
+        return {
+          data:
+            response.data?.records ||
+            response.data?.list ||
+            response.data ||
+            [],
+          total: response.data?.total || 0,
+        };
+      } else {
+        throw new Error(response.msg || '获取用户列表失败');
+      }
+    } catch (error) {
+      console.error('获取用户列表失败:', error);
+      throw error;
+    }
   }
 
   // 上传图片
   static async uploadImage(file: File): Promise<{ url: string }> {
-    const formData = new FormData();
-    formData.append('file', file);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
 
-    return request('/upload/image', {
-      method: 'POST',
-      data: formData,
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-  }
+      const response = await request(UPLOAD_API.IMAGE, {
+        method: 'POST',
+        data: formData,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
 
-  // 批量发送消息
-  static async batchSendMessage(data: {
-    messageIds: number[];
-    targetUsers?: number[];
-    targetType: 'all' | 'specific' | 'multiple';
-  }): Promise<void> {
-    return request('/message/batch/send', {
-      method: 'POST',
-      data,
-    });
-  }
-
-  // 获取消息发送统计
-  static async getMessageStats(id: number): Promise<{
-    totalSent: number;
-    successCount: number;
-    failedCount: number;
-    readCount: number;
-  }> {
-    return request(`/message/stats/${id}`, {
-      method: 'GET',
-    });
+      if (response.code === 200) {
+        return { url: response.data?.url || response.data };
+      } else {
+        throw new Error(response.msg || '图片上传失败');
+      }
+    } catch (error) {
+      console.error('图片上传失败:', error);
+      throw error;
+    }
   }
 }
 

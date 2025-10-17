@@ -24,6 +24,11 @@ export default defineConfig({
       target: 'http://yuanshix.top:18081',
       changeOrigin: true,
     },
+    // 消息服务
+    '/message': {
+      target: 'http://yuanshix.top:18081',
+      changeOrigin: true,
+    },
     // 线下活动相关接口
     '/bossOfflineEvent': {
       target: 'http://yuanshix.top:18083',
