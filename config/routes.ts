@@ -63,6 +63,26 @@ const routes = [
       },
     ],
   },
+  {
+    name: '举报管理',
+    path: '/report',
+    icon: 'WarningOutlined',
+    routes: [
+      {
+        name: '举报列表',
+        path: '/report/reportList',
+        component: './Report',
+        hideInBreadcrumb: true,
+      },
+      // {
+      //   name: '举报详情',
+      //   path: '/report/reportDetail/:id',
+      //   component: './ReportDetail',
+      //   hideInBreadcrumb: true,
+      //    hideInMenu: true,
+      // }
+    ],
+  },
 ];
 
 export default routes;
