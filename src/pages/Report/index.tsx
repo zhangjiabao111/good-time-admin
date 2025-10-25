@@ -68,7 +68,10 @@ interface SearchForm {
   status?: string;
   createTime?: [dayjs.Dayjs, dayjs.Dayjs];
 }
-
+interface PageInfo {
+  pageNo: number;
+  pageSize: number;
+}
 // 举报类型选项
 const REPORT_TYPES = [
   { label: '政治敏感', value: '1' },
@@ -85,20 +88,23 @@ const ReportListPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [form] = Form.useForm();
   const [searchParams, setSearchParams] = useState<SearchForm>({});
-
+  const [pageinfo, setPageInfo] = useState<PageInfo>({
+    pageNo: 1,
+    pageSize: 10,
+  });
   // 获取举报列表
   const fetchReports = async (params?: any) => {
     setLoading(true);
     try {
       const response = await request('/user/report/query/page', {
-        method: 'GET',
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI3NjAxNDIzMDk2MzQzNDcwMDgiLCJpYXQiOjE3NjEwNTEzMDUsImV4cCI6MTc2MTEzNzcwNX0.Q7_CMe-omyKcvt8TobAj6KaWXYkA6B5k8Z8Pbp9LHpc`,
+          Authorization: `Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI3NjAxNDIzMDk2MzQzNDcwMDgiLCJpYXQiOjE3NjEzNTU0ODksImV4cCI6MTc2MTQ0MTg4OX0.J774uDOcnCm46RnDakeR78kv_lzwaAHYBWcuP6W5owg`,
         },
-        params: {
-          pageNo: 1,
-          pageSize: 10,
+        data: {
+          pageNo: pageinfo.pageNo,
+          pageSize: pageinfo.pageSize,
           ...params,
         },
       });
@@ -141,8 +147,12 @@ const ReportListPage: React.FC = () => {
   const handleSearch = (values: SearchForm) => {
     const params = {
       ...values,
-      startTime: values.createTime?.[0]?.format('YYYY-MM-DD HH:mm:ss'),
-      endTime: values.createTime?.[1]?.format('YYYY-MM-DD HH:mm:ss'),
+      searchCreateStartTime: values.createTime?.[0]?.format(
+        'YYYY-MM-DD HH:mm:ss',
+      ),
+      searchCreateEndTime: values.createTime?.[1]?.format(
+        'YYYY-MM-DD HH:mm:ss',
+      ),
     };
     delete params.createTime;
 
@@ -215,6 +225,9 @@ const ReportListPage: React.FC = () => {
               {record.reporterUser.userName}
             </div>
             <div style={{ fontSize: '12px', color: '#666' }}>
+              举报发起者id: {record.reporterUserId}
+            </div>
+            <div style={{ fontSize: '12px', color: '#666' }}>
               {record.reporterUser.age}岁 · {record.reporterUser.city}
             </div>
           </div>
@@ -241,6 +254,9 @@ const ReportListPage: React.FC = () => {
           <div>
             <div style={{ fontWeight: 500 }}>
               {record.reportedUser.userName}
+            </div>
+            <div style={{ fontSize: '12px', color: '#666' }}>
+              被举报者id: {record.reportedUserId}
             </div>
             <div style={{ fontSize: '12px', color: '#666' }}>
               {record.reportedUser.age}岁 · {record.reportedUser.city}
@@ -374,18 +390,18 @@ const ReportListPage: React.FC = () => {
       <Form form={form} layout="vertical" onFinish={handleSearch}>
         <Row gutter={16}>
           <Col span={6}>
-            <Form.Item label="举报用户" name="reporterUserName">
-              <Input placeholder="请输入举报用户名称" allowClear />
+            <Form.Item label="举报发起者id" name="reporterUserId">
+              <Input placeholder="请输入举报用户id" allowClear />
             </Form.Item>
           </Col>
           <Col span={6}>
-            <Form.Item label="被举报用户" name="reportedUserName">
-              <Input placeholder="请输入被举报用户名称" allowClear />
+            <Form.Item label="被举报者id" name="reportedUserId">
+              <Input placeholder="请输入被举报用户id" allowClear />
             </Form.Item>
           </Col>
           <Col span={6}>
-            <Form.Item label="举报类型" name="reportType">
-              <Select placeholder="请选择举报类型" allowClear>
+            <Form.Item label="举报原因" name="reportReason">
+              <Select placeholder="请选择举报原因" allowClear>
                 {REPORT_TYPES.map((type) => (
                   <Option key={type.value} value={type.value}>
                     {type.label}
@@ -453,6 +469,14 @@ const ReportListPage: React.FC = () => {
           showSizeChanger: true,
           showQuickJumper: true,
           showTotal: (total) => `共 ${total} 条记录`,
+          onChange: (pageNo, pageSize) => {
+            // 分页功能
+            console.log('分页', pageNo, pageSize);
+            setPageInfo({
+              pageNo,
+              pageSize,
+            });
+          },
         }}
         scroll={{ x: 1500 }}
         sticky={{
