@@ -80,7 +80,21 @@ const routes = [
       //   component: './ReportDetail',
       //   hideInBreadcrumb: true,
       //    hideInMenu: true,
-      // }
+      // },
+    ],
+  },
+  {
+    name: '用户管理',
+    path: '/users',
+    icon: 'UserOutlined',
+    routes: [
+      {
+        path: '/users/createData',
+        name: '用户数据生成',
+        component: './Users',
+        icon: 'userAdd',
+        hideInBreadcrumb: true,
+      },
     ],
   },
 ];
