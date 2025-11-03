@@ -61,7 +61,7 @@ export class MessageService {
       });
 
       // 统一处理响应格式
-      if (response.code === 200) {
+      if (response.code === 200 || response.code === 0) {
         return {
           data: response.data?.records || response.data?.list || [],
           total: response.data?.total || 0,
@@ -77,33 +77,15 @@ export class MessageService {
     }
   }
 
-  // 获取消息详情
+  // 获取消息详情 (使用查询参数)
   static async getMessageDetail(id: number): Promise<Message> {
-    try {
-      const response = await request(`${MESSAGE_API.DETAIL}/${id}`, {
-        method: 'GET',
-      });
-
-      if (response.code === 200) {
-        return response.data;
-      } else {
-        throw new Error(response.msg || '获取消息详情失败');
-      }
-    } catch (error) {
-      console.error('获取消息详情失败:', error);
-      throw error;
-    }
-  }
-
-  // 获取消息详情 (新接口)
-  static async getMessageDetailNew(id: number): Promise<Message> {
     try {
       const response = await request(MESSAGE_API.DETAIL, {
         method: 'GET',
-        params: { id },
+        params: { id: String(id) },
       });
 
-      if (response.code === 200) {
+      if (response.code === 200 || response.code === 0) {
         return response.data;
       } else {
         throw new Error(response.msg || '获取消息详情失败');
@@ -122,7 +104,7 @@ export class MessageService {
         data,
       });
 
-      if (response.code === 200) {
+      if (response.code === 200 || response.code === 0) {
         return { id: response.data?.id || response.data };
       } else {
         throw new Error(response.msg || '新增消息失败');
@@ -141,7 +123,7 @@ export class MessageService {
         data,
       });
 
-      if (response.code !== 200) {
+      if (response.code !== 200 && response.code !== 0) {
         throw new Error(response.msg || '更新消息失败');
       }
     } catch (error) {
@@ -158,7 +140,7 @@ export class MessageService {
         data: { id },
       });
 
-      if (response.code !== 200) {
+      if (response.code !== 200 && response.code !== 0) {
         throw new Error(response.msg || '删除消息失败');
       }
     } catch (error) {
@@ -167,7 +149,7 @@ export class MessageService {
     }
   }
 
-  // 发送消息
+  // 发送消息（原有接口，保持兼容）
   static async sendMessage(data: {
     id: number;
     targetUsers?: number[];
@@ -179,11 +161,49 @@ export class MessageService {
         data,
       });
 
-      if (response.code !== 200) {
+      if (response.code !== 200 && response.code !== 0) {
         throw new Error(response.msg || '发送消息失败');
       }
     } catch (error) {
       console.error('发送消息失败:', error);
+      throw error;
+    }
+  }
+
+  // 发送系统消息（OpenIM 底层接口）
+  static async sendSystemMessage(data: {
+    sendID?: string;
+    recvID?: string;
+    groupID?: string;
+    senderNickname?: string;
+    senderFaceURL?: string;
+    senderPlatformID?: number;
+    content?: string;
+    contentType?: number;
+    sessionType?: number;
+    isOnlineOnly?: boolean;
+    notOfflinePush?: boolean;
+    sendTime?: number;
+    offlinePushInfo?: {
+      title?: string;
+      desc?: string;
+      ex?: string;
+      iOSPushSound?: string;
+      iOSBadgeCount?: boolean;
+    };
+    ex?: string;
+  }): Promise<void> {
+    try {
+      const response = await request(MESSAGE_API.SEND_SYSTEM_MESSAGE, {
+        method: 'POST',
+        data,
+      });
+
+      if (response.code !== 200 && response.code !== 0) {
+        throw new Error(response.msg || '发送系统消息失败');
+      }
+    } catch (error) {
+      console.error('发送系统消息失败:', error);
       throw error;
     }
   }
@@ -200,7 +220,7 @@ export class MessageService {
         params,
       });
 
-      if (response.code === 200) {
+      if (response.code === 200 || response.code === 0) {
         return {
           data:
             response.data?.records ||
@@ -232,7 +252,7 @@ export class MessageService {
         },
       });
 
-      if (response.code === 200) {
+      if (response.code === 200 || response.code === 0) {
         return { url: response.data?.url || response.data };
       } else {
         throw new Error(response.msg || '图片上传失败');

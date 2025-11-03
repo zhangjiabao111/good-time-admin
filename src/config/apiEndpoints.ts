@@ -30,6 +30,7 @@ export const MESSAGE_API = {
 
   // 消息发送
   SEND: '/message/send',
+  SEND_SYSTEM_MESSAGE: '/message/sendSystemMessage',
   BATCH_SEND: '/message/batch/send',
 
   // 消息统计

@@ -1,3 +1,4 @@
+import MessageService from '@/services/message';
 import {
   ArrowLeftOutlined,
   DeleteOutlined,
@@ -76,31 +77,20 @@ const MessageEditPage: React.FC = () => {
   const fetchMessageDetail = async () => {
     try {
       setLoading(true);
-      // 模拟数据，实际应该调用真实API
-      const mockMessage: Message = {
-        id: Number(id),
-        title: '系统维护通知',
-        content:
-          '系统将于今晚22:00-24:00进行维护，期间可能影响正常使用，请提前做好准备。',
-        type: 'text',
-        targetType: 'all',
-        status: 'draft',
-        actionText: '立即体验',
-        actionUrl: '/pages/information/chat',
-      };
+      const messageDetail = await MessageService.getMessageDetail(Number(id));
 
-      setMessageData(mockMessage);
-      setImageUrl(mockMessage.imageUrl || '');
-      setSelectedUsers(mockMessage.targetUsers || []);
+      setMessageData(messageDetail as Message);
+      setImageUrl(messageDetail.imageUrl || '');
+      setSelectedUsers(messageDetail.targetUsers || []);
 
       // 设置表单初始值
       form.setFieldsValue({
-        title: mockMessage.title,
-        content: mockMessage.content,
-        type: mockMessage.type,
-        actionText: mockMessage.actionText,
-        actionUrl: mockMessage.actionUrl,
-        targetType: mockMessage.targetType,
+        title: messageDetail.title,
+        content: messageDetail.content,
+        type: messageDetail.type,
+        actionText: messageDetail.actionText,
+        actionUrl: messageDetail.actionUrl,
+        targetType: messageDetail.targetType,
       });
     } catch (error) {
       message.error('获取消息详情失败');
@@ -112,30 +102,19 @@ const MessageEditPage: React.FC = () => {
   // 获取用户列表
   const fetchUsers = async () => {
     try {
-      // 模拟用户数据，实际应该调用真实API
-      const mockUsers: User[] = [
-        { id: 1, username: 'user001', nickname: '张三' },
-        { id: 2, username: 'user002', nickname: '李四' },
-        { id: 3, username: 'user003', nickname: '王五' },
-        { id: 4, username: 'user004', nickname: '赵六' },
-        { id: 5, username: 'user005', nickname: '钱七' },
-        { id: 6, username: 'user006', nickname: '孙八' },
-        { id: 7, username: 'user007', nickname: '周九' },
-        { id: 8, username: 'user008', nickname: '吴十' },
-      ];
-      setUsers(mockUsers);
+      const response = await MessageService.getUserList();
+      setUsers(response.data);
     } catch (error) {
       message.error('获取用户列表失败');
     }
   };
 
   // 图片上传处理
-  const handleImageUpload = async () => {
+  const handleImageUpload = async (file: any) => {
     try {
-      // 模拟上传，实际应该调用真实上传API
-      const mockUrl =
-        'https://ruchu-file-dev.oss-cn-hangzhou.aliyuncs.com/user/images/2025/10/aeac5543a4bd4a13bd495227ea045b08.jpg';
-      setImageUrl(mockUrl);
+      const response = await MessageService.uploadImage(file);
+      setImageUrl(response.url);
+      form.setFieldsValue({ imageUrl: response.url });
       message.success('图片上传成功');
       return false; // 阻止默认上传行为
     } catch (error) {
@@ -176,19 +155,15 @@ const MessageEditPage: React.FC = () => {
   // 保存修改
   const handleSave = async () => {
     try {
-      await form.validateFields();
+      const values = await form.validateFields();
       setLoading(true);
 
-      // 实际应该调用更新API
-      // await request('/message/update', {
-      //   method: 'POST',
-      //   data: {
-      //     id: Number(id),
-      //     ...values,
-      //     imageUrl,
-      //     targetUsers: selectedUsers,
-      //   },
-      // });
+      await MessageService.updateMessage({
+        id: Number(id),
+        ...values,
+        imageUrl,
+        targetUsers: selectedUsers,
+      });
 
       message.success('保存成功');
       history.push('/messageManagement');
@@ -202,19 +177,24 @@ const MessageEditPage: React.FC = () => {
   // 发送消息
   const handleSend = async () => {
     try {
-      await form.validateFields();
+      const values = await form.validateFields();
       setLoading(true);
 
-      // 实际应该调用发送API
-      // await request('/message/send', {
-      //   method: 'POST',
-      //   data: {
-      //     id: Number(id),
-      //     ...values,
-      //     imageUrl,
-      //     targetUsers: selectedUsers,
-      //   },
-      // });
+      // 先保存更新
+      await MessageService.updateMessage({
+        id: Number(id),
+        ...values,
+        imageUrl,
+        targetUsers: selectedUsers,
+        status: 'sent',
+      });
+
+      // 然后发送消息
+      await MessageService.sendMessage({
+        id: Number(id),
+        targetUsers: selectedUsers,
+        targetType: values.targetType,
+      });
 
       message.success('消息发送成功');
       history.push('/messageManagement');
@@ -390,7 +370,6 @@ const MessageEditPage: React.FC = () => {
               {formValues?.targetType === 'specific' && (
                 <Form.Item label="选择用户">
                   <Select
-                    mode="single"
                     placeholder="请选择用户"
                     value={selectedUsers[0]}
                     onChange={(value) => handleUserSelect([value])}
