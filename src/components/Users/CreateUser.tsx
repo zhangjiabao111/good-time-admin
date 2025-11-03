@@ -1,8 +1,34 @@
 // src/components/UserDataModal.jsx
 import { ProFormSelect } from '@ant-design/pro-components';
+import { request } from '@umijs/max';
 import { Col, Form, InputNumber, Modal, Row } from 'antd';
 import React from 'react';
-
+/**
+ * Request
+ */
+export interface Request {
+  /**
+   * 地区
+   */
+  city: string;
+  /**
+   * 个数
+   */
+  count: number;
+  /**
+   * 结束年龄
+   */
+  endAge?: number;
+  /**
+   * 1 男 2 女
+   */
+  gender: string;
+  /**
+   * 开始年龄
+   */
+  startAge?: number;
+  [property: string]: any;
+}
 const UserDataModal = ({ visible, onClose }: any) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = React.useState(false);
@@ -50,6 +76,34 @@ const UserDataModal = ({ visible, onClose }: any) => {
     try {
       const values = await form.validateFields();
       console.log('表单验证成功:', values);
+      request<Request>('/user/data/gen', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI3NjAxNDIzMDk2MzQzNDcwMDgiLCJpYXQiOjE3NjIxNTg1ODksImV4cCI6MTc2MjI0NDk4OX0.U-NEk8AcS5uSwJPq-07oZZYIlGDWCq-DOYY_68snN2c`,
+        },
+        data: {
+          city: values.city,
+          count: values.count,
+          gender: values.gender,
+          startAge: values.ageRange.min,
+          endAge: values.ageRange.max,
+        },
+      })
+        .then(() => {
+          Modal.success({
+            title: '成功',
+            content: '用户数据生成成功！',
+          });
+          form.resetFields();
+          onClose();
+        })
+        .catch(() => {
+          Modal.error({
+            title: '失败',
+            content: '用户数据生成失败！',
+          });
+        });
     } catch (error) {
       console.log('表单验证失败:', error);
     } finally {
@@ -79,7 +133,7 @@ const UserDataModal = ({ visible, onClose }: any) => {
         layout="vertical"
         initialValues={{
           gender: 1,
-          region: '0571',
+          city: '0571',
           ageRange: { min: 18, max: 60 },
           count: 10,
         }}
@@ -118,12 +172,12 @@ const UserDataModal = ({ visible, onClose }: any) => {
         </Row>
 
         <Form.Item
-          name="region"
+          name="city"
           label="所在地区"
           rules={[{ required: true, message: '请选择地区' }]}
         >
           <ProFormSelect
-            name="region"
+            name="city"
             rules={[{ required: true, message: '请选择城市' }]}
             placeholder="请选择城市"
             options={CITY_OPTIONS}
