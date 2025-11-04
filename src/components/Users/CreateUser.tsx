@@ -80,7 +80,7 @@ const UserDataModal = ({ visible, onClose }: any) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI3NjAxNDIzMDk2MzQzNDcwMDgiLCJpYXQiOjE3NjIxNTg1ODksImV4cCI6MTc2MjI0NDk4OX0.U-NEk8AcS5uSwJPq-07oZZYIlGDWCq-DOYY_68snN2c`,
+          Authorization: `Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI3NjAxNDIzMDk2MzQzNDcwMDgiLCJpYXQiOjE3NjIyNDYxMjMsImV4cCI6MTc2MjMzMjUyM30.Nhs3e1KpXOwQSw-dnpem4jbfBzvtQVgdpiqYZLOEXMQ`,
         },
         data: {
           city: values.city,
