@@ -90,6 +90,40 @@ const routes = [
       },
     ],
   },
+  {
+    name: '举报管理',
+    path: '/report',
+    icon: 'WarningOutlined',
+    routes: [
+      {
+        name: '举报列表',
+        path: '/report/reportList',
+        component: './Report',
+        hideInBreadcrumb: true,
+      },
+      // {
+      //   name: '举报详情',
+      //   path: '/report/reportDetail/:id',
+      //   component: './ReportDetail',
+      //   hideInBreadcrumb: true,
+      //    hideInMenu: true,
+      // },
+    ],
+  },
+  {
+    name: '用户管理',
+    path: '/users',
+    icon: 'UserOutlined',
+    routes: [
+      {
+        path: '/users/createData',
+        name: '用户数据生成',
+        component: './Users',
+        icon: 'userAdd',
+        hideInBreadcrumb: true,
+      },
+    ],
+  },
 ];
 
 export default routes;

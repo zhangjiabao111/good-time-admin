@@ -11,7 +11,7 @@ const services = [
   {
     name: 'user',
     schemaPath: 'http://127.0.0.1:4523/export/openapi/14?version=3.1',
-    basePath: 'http://yuanshix.top:18081',
+    basePath: 'http://yuanshix.top:18082',
     namespace: 'USER',
   },
 ];
