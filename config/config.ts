@@ -21,12 +21,12 @@ export default defineConfig({
     },
     // 用户服务
     '/user': {
-      target: 'http://yuanshix.top:18081',
+      target: 'http://yuanshix.top:18082',
       changeOrigin: true,
     },
     // 消息服务
     '/message': {
-      target: 'http://yuanshix.top:18081',
+      target: 'http://yuanshix.top:18082',
       changeOrigin: true,
     },
     // 线下活动相关接口
