@@ -76,7 +76,7 @@ const UserDataModal = ({ visible, onClose }: any) => {
     try {
       const values = await form.validateFields();
       console.log('表单验证成功:', values);
-      request<Request>('/user/data/gen', {
+      request<Request>('/boss/user/data/gen', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
