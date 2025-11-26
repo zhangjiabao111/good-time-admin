@@ -53,3 +53,24 @@ if (typeof window !== 'undefined') {
     originalError.apply(console, args);
   };
 }
+// 在 app.ts 或全局配置中添加
+export const request = {
+  timeout: 30000,
+  errorConfig: {
+    errorHandler: (error: any) => {
+      console.log('请求错误:', error);
+    },
+  },
+  requestInterceptors: [
+    (url: string, options: any) => {
+      console.log('发送请求:', url, options);
+      return { url, options };
+    },
+  ],
+  responseInterceptors: [
+    (response: any) => {
+      console.log('收到响应:', response);
+      return response;
+    },
+  ],
+};
