@@ -16,7 +16,7 @@ export default defineConfig({
   proxy: {
     // 主业务服务
     '/boss': {
-      target: 'http://localhost:18085',
+      target: 'http://115.190.230.219:18085',
       changeOrigin: true,
     // },
     // // 用户服务
