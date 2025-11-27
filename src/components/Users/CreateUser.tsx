@@ -71,7 +71,7 @@ const UserDataModal = ({ visible, onClose }: any) => {
     { label: '乌鲁木齐 (0991)', value: '0991', name: '乌鲁木齐' },
     { label: '拉萨 (0891)', value: '0891', name: '拉萨' },
   ];
-  const API_BASE_URL = '';
+  const API_BASE_URL = 'http://localhost:18085';
   // 处理表单提交
   const handleSubmit = async () => {
     try {
