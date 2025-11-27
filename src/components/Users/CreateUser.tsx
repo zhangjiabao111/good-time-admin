@@ -71,7 +71,7 @@ const UserDataModal = ({ visible, onClose }: any) => {
     { label: '乌鲁木齐 (0991)', value: '0991', name: '乌鲁木齐' },
     { label: '拉萨 (0891)', value: '0891', name: '拉萨' },
   ];
-  const API_BASE_URL = 'https://115.190.230.219:18085';
+  const API_BASE_URL = 'http://115.190.230.219:18085';
   // 处理表单提交
   const handleSubmit = async () => {
     try {
@@ -81,8 +81,7 @@ const UserDataModal = ({ visible, onClose }: any) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI3NjAxNDIzMDk2MzQzNDcwMDgiLCJpYXQiOjE3NjIyNDYxMjMsImV4cCI6MTc2MjMzMjUyM30.Nhs3e1KpXOwQSw-dnpem4jbfBzvtQVgdpiqYZLOEXMQ`,
-        },
+          },
         data: {
           city: values.city,
           count: values.count,
