@@ -1,6 +1,6 @@
 // src/components/UserDataModal.jsx
 import { ProFormSelect } from '@ant-design/pro-components';
-import { request } from '@umijs/max';
+// import { request } from '@umijs/max';
 import { Col, Form, InputNumber, Modal, Row } from 'antd';
 import React from 'react';
 /**
@@ -77,35 +77,54 @@ const UserDataModal = ({ visible, onClose }: any) => {
     try {
       const values = await form.validateFields();
       console.log('表单验证成功:', values);
-      request<Request>(`${API_BASE_URL}/boss/user/data/gen`, {
+
+      // request<Request>(`${API_BASE_URL}/boss/user/data/gen`, {
+      //   method: 'POST',
+      //   headers: {
+      //     'Content-Type': 'application/json',
+      //     },
+      //   data: {
+      //     city: values.city,
+      //     count: values.count,
+      //     gender: values.gender,
+      //     startAge: values.ageRange.min,
+      //     endAge: values.ageRange.max,
+      //   },
+      // })
+      fetch(`${API_BASE_URL}/boss/user/data/gen`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          },
-        data: {
-          city: values.city,
-          count: values.count,
-          gender: values.gender,
-          startAge: values.ageRange.min,
-          endAge: values.ageRange.max,
+          // 'User-Agent': 'Apifox/1.0.0 (https://apifox.com)',
+          'Accept': 'application/json, text/plain, */*',
+          // 'Host': '115.190.230.219:18085',
+          // 'Connection': 'keep-alive',
         },
-      })
-        .then((res) => {
-          console.log("success"+res)
-          Modal.success({
-            title: '成功',
-            content: '用户数据生成成功！',
-          });
-          form.resetFields();
-          onClose();
+        body: JSON.stringify({
+          "count": 1,
+          "gender": 1,
+          "city": "厦安市",
+          "startAge": 13,
+          "endAge": 25
         })
-        .catch((err) => {
-          console.log("failed"+err)
-          Modal.error({
-            title: '失败',
-            content: '用户数据生成失败！',
-          });
+      })
+      .then((res) => {
+        console.log("success"+res)
+        Modal.success({
+          title: '成功',
+          content: '用户数据生成成功！',
         });
+        form.resetFields();
+        onClose();
+      })
+      .catch((err) => {
+        console.log("failed"+err)
+        Modal.error({
+          title: '失败',
+          content: '用户数据生成失败！',
+        });
+      });
+
     } catch (error) {
       console.log('表单验证失败:', error);
     } finally {
