@@ -71,12 +71,13 @@ const UserDataModal = ({ visible, onClose }: any) => {
     { label: '乌鲁木齐 (0991)', value: '0991', name: '乌鲁木齐' },
     { label: '拉萨 (0891)', value: '0891', name: '拉萨' },
   ];
+  const API_BASE_URL = 'http://localhost:18085';
   // 处理表单提交
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
       console.log('表单验证成功:', values);
-      request<Request>(`/boss/user/data/gen`, {
+      request<Request>(`${API_BASE_URL}/boss/user/data/gen`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
