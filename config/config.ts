@@ -16,7 +16,7 @@ export default defineConfig({
   proxy: {
     // 主业务服务
     '/boss': {
-      target: 'http://localhost:18085',
+      target: 'https://yuanshix.top/api',
       changeOrigin: true,
     },
     // 用户服务
