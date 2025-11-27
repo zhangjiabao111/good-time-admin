@@ -5,13 +5,13 @@ const services = [
   {
     name: 'admin',
     schemaPath: 'http://127.0.0.1:4523/export/openapi/13?version=3.1',
-    basePath: 'http://localhost:18085',
+    basePath: 'https://localhost:18085',
     namespace: 'BOSS',
   },
   {
     name: 'user',
     schemaPath: 'http://127.0.0.1:4523/export/openapi/14?version=3.1',
-    basePath: 'http://localhost:18085',
+    basePath: 'https://localhost:18085',
     namespace: 'USER',
   },
 ];

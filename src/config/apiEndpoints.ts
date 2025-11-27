@@ -8,8 +8,8 @@ export const API_CONFIG = {
   // 基础URL
   BASE_URL:
     process.env.NODE_ENV === 'production'
-      ? 'https://api.yourdomain.com'
-      : 'http://localhost:8080',
+      ? 'https://localhost:18085'
+      : 'https://localhost:18085',
 
   // 请求超时时间
   TIMEOUT: 10000,
