@@ -9,7 +9,7 @@ export interface ApiConfig {
 
 // 开发环境配置
 const devConfig: ApiConfig = {
-  boss: 'http://locakhost:18085',
+  boss: 'http://localhost:18085',
   payment: 'http://localhost:8081',
   user: 'http://localhost:8082',
   asset: 'http://localhost:8083',
