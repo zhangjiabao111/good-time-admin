@@ -15,7 +15,7 @@ export default defineConfig({
   mock: {},
   proxy: {
     // 主业务服务
-    '/*': {
+    '/': {
       target: 'http://localhost:18085',
       changeOrigin: true,
     // },
