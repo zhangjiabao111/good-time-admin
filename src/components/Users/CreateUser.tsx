@@ -77,11 +77,12 @@ const UserDataModal = ({ visible, onClose }: any) => {
     try {
       const values = await form.validateFields();
       console.log('表单验证成功:', values);
+
       request<Request>(`${API_BASE_URL}/boss/user/data/gen`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          },
+        },
         data: {
           city: values.city,
           count: values.count,
@@ -90,8 +91,25 @@ const UserDataModal = ({ visible, onClose }: any) => {
           endAge: values.ageRange.max,
         },
       })
+        // fetch(`${API_BASE_URL}/boss/user/data/gen`, {
+        //   method: 'POST',
+        //   headers: {
+        //     'Content-Type': 'application/json',
+        //     // 'User-Agent': 'Apifox/1.0.0 (https://apifox.com)',
+        //     'Accept': 'application/json, text/plain, */*',
+        //     // 'Host': '115.190.230.219:18085',
+        //     // 'Connection': 'keep-alive',
+        //   },
+        //   body: JSON.stringify({
+        //     "count": 1,
+        //     "gender": 1,
+        //     "city": "厦安市",
+        //     "startAge": 13,
+        //     "endAge": 25
+        //   })
+        // })
         .then((res) => {
-          console.log("success"+res)
+          console.log('success' + res);
           Modal.success({
             title: '成功',
             content: '用户数据生成成功！',
@@ -100,7 +118,7 @@ const UserDataModal = ({ visible, onClose }: any) => {
           onClose();
         })
         .catch((err) => {
-          console.log("failed"+err)
+          console.log('failed' + err);
           Modal.error({
             title: '失败',
             content: '用户数据生成失败！',
@@ -110,10 +128,10 @@ const UserDataModal = ({ visible, onClose }: any) => {
       console.log('表单验证失败:', error);
     } finally {
       setLoading(false);
-      const currentDomain = window.location.hostname;  // 域名
-      const currentPort = window.location.port;        // 端口
+      const currentDomain = window.location.hostname; // 域名
+      const currentPort = window.location.port; // 端口
       const currentProtocol = window.location.protocol; // 协议 (http: 或 https:)
-      const fullOrigin = window.location.origin;       // 完整源 (协议+域名+端口)
+      const fullOrigin = window.location.origin; // 完整源 (协议+域名+端口)
       console.log('协议:', currentProtocol);
       console.log('当前域名:', currentDomain);
       console.log('当前端口:', currentPort);
