@@ -77,7 +77,7 @@ const UserDataModal = ({ visible, onClose }: any) => {
     try {
       const values = await form.validateFields();
       console.log('表单验证成功:', values);
-      request<Request>(`${API_BASE_URL}'/boss/user/data/gen', {
+      request<Request>(`${API_BASE_URL}/boss/user/data/gen`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -111,6 +111,14 @@ const UserDataModal = ({ visible, onClose }: any) => {
       console.log('表单验证失败:', error);
     } finally {
       setLoading(false);
+      const currentDomain = window.location.hostname;  // 域名
+      const currentPort = window.location.port;        // 端口
+      const currentProtocol = window.location.protocol; // 协议 (http: 或 https:)
+      const fullOrigin = window.location.origin;       // 完整源 (协议+域名+端口)
+      console.log('协议:', currentProtocol);
+      console.log('当前域名:', currentDomain);
+      console.log('当前端口:', currentPort);
+      console.log('完整地址:', fullOrigin);
     }
   };
 
