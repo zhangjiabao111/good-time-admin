@@ -90,7 +90,8 @@ const UserDataModal = ({ visible, onClose }: any) => {
           endAge: values.ageRange.max,
         },
       })
-        .then(() => {
+        .then((res) => {
+          console.log("success"+res)
           Modal.success({
             title: '成功',
             content: '用户数据生成成功！',
@@ -98,7 +99,8 @@ const UserDataModal = ({ visible, onClose }: any) => {
           form.resetFields();
           onClose();
         })
-        .catch(() => {
+        .catch((err) => {
+          console.log("failed"+err)
           Modal.error({
             title: '失败',
             content: '用户数据生成失败！',
