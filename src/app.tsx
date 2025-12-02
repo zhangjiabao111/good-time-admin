@@ -58,18 +58,44 @@ export const request = {
   timeout: 30000,
   errorConfig: {
     errorHandler: (error: any) => {
-      console.log('请求错误:', error);
+      console.error('请求错误:', error);
     },
   },
   requestInterceptors: [
     (url: string, options: any) => {
-      console.log('发送请求:', url, options);
-      return { url, options };
+      // 注入 token
+      const token =
+        typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      const headers = {
+        ...(options?.headers || {}),
+      };
+      if (token) {
+        headers['Authorization'] = `${token}`;
+      }
+
+      // 统一打印请求日志（method, url, headers, body/params）
+      try {
+        console.log('[API Request]', {
+          method: options?.method || 'GET',
+          url,
+          headers,
+          params: options?.params,
+          data: options?.data,
+        });
+      } catch (e) {}
+
+      return {
+        url,
+        options: {
+          ...options,
+          headers,
+        },
+      };
     },
   ],
   responseInterceptors: [
     (response: any) => {
-      console.log('收到响应:', response);
+      console.log('[API Response]:', response);
       return response;
     },
   ],
