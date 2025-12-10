@@ -124,6 +124,25 @@ const routes = [
       },
     ],
   },
+  {
+    name: '权限管理',
+    path: '/authManagement',
+    icon: 'ApartmentOutlined',
+    routes: [
+      {
+        name: '部门管理',
+        path: '/authManagement/department',
+        component: './AuthManagement/Department',
+        hideInBreadcrumb: true,
+      },
+      {
+        name: '成员管理',
+        path: '/authManagement/member',
+        component: './AuthManagement/Member',
+        hideInBreadcrumb: true,
+      },
+    ],
+  },
 ];
 
 export default routes;
