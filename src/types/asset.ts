@@ -63,3 +63,11 @@ export interface CreateAssetParams {
 export interface UpdateAssetParams extends CreateAssetParams {
   productId: string;
 }
+
+// 部门列表info
+export interface departmentInfo {
+  productId?: string;
+  name: string;
+  description: string;
+  [key: string]: any;
+}

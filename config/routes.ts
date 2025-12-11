@@ -127,7 +127,7 @@ const routes = [
   {
     name: '权限管理',
     path: '/authManagement',
-    icon: 'ApartmentOutlined',
+    icon: 'TeamOutlined',
     routes: [
       {
         name: '部门管理',
