@@ -43,7 +43,7 @@ const AddAsset = () => {
       key="add"
       type="primary"
       icon={<PlusOutlined />}
-      onClick={() => history.push('/AssetsManagement/AssetSystem/NewAsset')}
+      onClick={() => history.push('/authManagement/department/detail')}
     >
       新增
     </Button>

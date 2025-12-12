@@ -2,10 +2,7 @@ import { request } from '@umijs/max';
 const BASE_URL = '';
 
 /** 增加 POST /boss/user/role/add */
-export async function postAdd(
-  body: BOSS.ProductAddRequest,
-  options?: { [key: string]: any },
-) {
+export async function postAdd(body: any, options?: { [key: string]: any }) {
   return request<BOSS.RBoolean>(`${BASE_URL}/boss/user/role/add`, {
     method: 'POST',
     headers: {

@@ -136,6 +136,13 @@ const routes = [
         hideInBreadcrumb: true,
       },
       {
+        name: '新建部门管理',
+        path: '/authManagement/department/detail',
+        component: './AuthManagement/Department/Detail',
+        hideInBreadcrumb: true,
+        hideInMenu: true,
+      },
+      {
         name: '成员管理',
         path: '/authManagement/member',
         component: './AuthManagement/Member',
