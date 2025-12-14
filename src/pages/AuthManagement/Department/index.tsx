@@ -15,7 +15,7 @@ const columns: ProColumns<departmentInfo>[] = [
   },
   {
     title: '职能描述',
-    dataIndex: 'type',
+    dataIndex: 'perms',
   },
   {
     title: '添加时间',
