@@ -10,7 +10,7 @@ import { useCallback } from 'react';
 const columns: ProColumns<departmentInfo>[] = [
   {
     title: '角色',
-    dataIndex: 'name',
+    dataIndex: 'roleName',
     ellipsis: true,
   },
   {

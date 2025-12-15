@@ -18,7 +18,7 @@ export async function postList(
   body: BOSS.ProductListRequest,
   options?: { [key: string]: any },
 ) {
-  return request<BOSS.RIPageProductDTO>(`${BASE_URL}/boss/user/role/page`, {
+  return request<BOSS.RIPageProductDTO>(`${BASE_URL}/user/role/page`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -33,7 +33,7 @@ export async function postUpdate(
   body: BOSS.ProductUpdateRequest,
   options?: { [key: string]: any },
 ) {
-  return request<BOSS.RBoolean>(`${BASE_URL}/boss/user/role/update`, {
+  return request<BOSS.RBoolean>(`${BASE_URL}/user/role/update`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
