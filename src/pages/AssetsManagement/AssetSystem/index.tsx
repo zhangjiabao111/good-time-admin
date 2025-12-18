@@ -1,3 +1,4 @@
+import { authLogin } from '@/services/admin/auth';
 import { postList } from '@/services/admin/bosszichanzhifumokuai';
 import type { AssetInfo } from '@/types/asset';
 import { EditOutlined, PlusOutlined } from '@ant-design/icons';
@@ -5,7 +6,7 @@ import type { ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { history } from '@umijs/max';
 import { Button, Image, Space, Typography } from 'antd';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 
 const columns: ProColumns<AssetInfo>[] = [
   {
@@ -106,6 +107,18 @@ const AssetSystem: React.FC = () => {
       data: (res?.data?.records || []) as unknown as AssetInfo[],
       total: res?.data?.total || 0,
     };
+  }, []);
+
+  const getAuthLogin = async (params) => {
+    const res = await authLogin(params);
+    localStorage.setItem('token', res.data.token);
+  };
+
+  useEffect(() => {
+    getAuthLogin({
+      username: 'admin',
+      password: '123456',
+    });
   }, []);
 
   return (

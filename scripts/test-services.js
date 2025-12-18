@@ -7,7 +7,7 @@ const http = require('http');
 const services = [
   {
     name: 'Boss服务',
-    url: 'http://yuanshix.top:18083/v3/api-docs',
+    url: 'http://localhost:18085/v3/api-docs',
   },
   // 添加更多服务进行测试
   // {

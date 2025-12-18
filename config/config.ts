@@ -16,19 +16,24 @@ export default defineConfig({
   proxy: {
     // 主业务服务
     '/boss': {
-      target: 'http://yuanshix.top:18083',
+      target: 'http://115.190.230.219:18085',
       changeOrigin: true,
     },
-    // 用户服务
+    // // 用户服务
     '/user': {
-      target: 'http://yuanshix.top:18081',
+      target: 'http://115.190.230.219:18085',
       changeOrigin: true,
     },
-    // 线下活动相关接口
-    '/bossOfflineEvent': {
-      target: 'http://yuanshix.top:18083',
-      changeOrigin: true,
-    },
+    // // 消息服务
+    // '/message': {
+    //   target: 'http://yuanshix.top:18082',
+    //   changeOrigin: true,
+    // },
+    // // 线下活动相关接口
+    // '/bossOfflineEvent': {
+    //   target: 'http://yuanshix.top:18083',
+    //   changeOrigin: true,
+    // },
   },
   antd: {
     // 主题配置 - 只保留颜色

@@ -2,7 +2,7 @@
 /* eslint-disable */
 import { request } from '@umijs/max';
 
-const BASE_URL = 'https://yuanshix.top';
+const BASE_URL = 'https://localhost:18085';
 
 /** 批量上传文件 POST /user/files/batch-upload */
 export async function postBatchUpload(

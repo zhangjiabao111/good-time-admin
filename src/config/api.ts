@@ -9,26 +9,26 @@ export interface ApiConfig {
 
 // 开发环境配置
 const devConfig: ApiConfig = {
-  boss: 'http://yuanshix.top:18083',
-  payment: 'http://localhost:8081',
-  user: 'http://localhost:8082',
-  asset: 'http://localhost:8083',
+  boss: 'http://localhost:18085',
+  payment: 'http://localhost:18085',
+  user: 'http://localhost:18085',
+  asset: 'http://localhost:18085',
 };
 
 // 测试环境配置
 const testConfig: ApiConfig = {
-  boss: 'http://test-boss.example.com',
-  payment: 'http://test-payment.example.com',
-  user: 'http://test-user.example.com',
-  asset: 'http://test-asset.example.com',
+  boss: 'http://localhost:18085',
+  payment: 'http://localhost:18085',
+  user: 'http://localhost:18085',
+  asset: 'http://localhost:18085',
 };
 
 // 生产环境配置
 const prodConfig: ApiConfig = {
-  boss: 'https://boss.yuanshix.top',
-  payment: 'https://payment.yuanshix.top',
-  user: 'https://user.yuanshix.top',
-  asset: 'https://asset.yuanshix.top',
+  boss: 'http://localhost:18085',
+  payment: 'http://localhost:18085',
+  user: 'http://localhost:18085',
+  asset: 'http://localhost:18085',
 };
 
 // 根据环境变量获取配置

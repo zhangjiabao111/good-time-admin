@@ -64,6 +64,33 @@ const routes = [
     ],
   },
   {
+    name: '消息管理',
+    path: '/messageManagement',
+    icon: 'MessageOutlined',
+    routes: [
+      {
+        name: '消息列表',
+        path: '/messageManagement',
+        component: './MessageManagement',
+        hideInBreadcrumb: true,
+      },
+      {
+        name: '新建消息',
+        path: '/messageManagement/messageCreate',
+        component: './MessageManagement/MessageCreate',
+        hideInBreadcrumb: true,
+        hideInMenu: true,
+      },
+      {
+        name: '编辑消息',
+        path: '/messageManagement/messageEdit/:id',
+        component: './MessageManagement/MessageEdit',
+        hideInBreadcrumb: true,
+        hideInMenu: true,
+      },
+    ],
+  },
+  {
     name: '举报管理',
     path: '/report',
     icon: 'WarningOutlined',
@@ -80,7 +107,47 @@ const routes = [
       //   component: './ReportDetail',
       //   hideInBreadcrumb: true,
       //    hideInMenu: true,
-      // }
+      // },
+    ],
+  },
+  {
+    name: '用户管理',
+    path: '/users',
+    icon: 'UserOutlined',
+    routes: [
+      {
+        path: '/users/createData',
+        name: '用户数据生成',
+        component: './Users',
+        icon: 'userAdd',
+        hideInBreadcrumb: true,
+      },
+    ],
+  },
+  {
+    name: '权限管理',
+    path: '/authManagement',
+    icon: 'TeamOutlined',
+    routes: [
+      {
+        name: '部门管理',
+        path: '/authManagement/department',
+        component: './AuthManagement/Department',
+        hideInBreadcrumb: true,
+      },
+      {
+        name: '新建部门管理',
+        path: '/authManagement/department/detail',
+        component: './AuthManagement/Department/Detail',
+        hideInBreadcrumb: true,
+        hideInMenu: true,
+      },
+      {
+        name: '成员管理',
+        path: '/authManagement/member',
+        component: './AuthManagement/Member',
+        hideInBreadcrumb: true,
+      },
     ],
   },
 ];
