@@ -35,7 +35,7 @@ const Login: React.FC = () => {
 
   return (
     <div className={styles.loginContainer}>
-      <Card className={styles.loginCard} title="缘拾管理系统登录">
+      <Card className={styles.loginCard} title="缘拾管理系统">
         <Form
           form={form}
           name="login"
