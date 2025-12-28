@@ -122,6 +122,13 @@ const routes = [
         icon: 'userAdd',
         hideInBreadcrumb: true,
       },
+      {
+        path: '/users/fundManagement',
+        name: '资金管理',
+        component: './FundManagement',
+        icon: 'AccountBookOutlined',
+        hideInBreadcrumb: true,
+      },
     ],
   },
   {

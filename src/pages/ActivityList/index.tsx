@@ -8,7 +8,16 @@ import {
 } from '@ant-design/icons';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { history, request } from '@umijs/max';
-import { Button, Image, Popconfirm, Space, Tag, message } from 'antd';
+import {
+  Button,
+  Empty,
+  Image,
+  message,
+  Modal,
+  Popconfirm,
+  Space,
+  Tag,
+} from 'antd';
 import React, { useEffect, useState } from 'react';
 
 // 活动数据类型
@@ -40,8 +49,63 @@ interface Activity {
 }
 
 const ActivityListPage: React.FC = () => {
-  const [dataSource, setDataSource] = useState<Activity[]>([]);
+  // mack 数据
+  const mockData: Activity[] = [
+    {
+      id: 1,
+      title: '活动1',
+      isFree: true,
+      startTime: '2023-08-01T10:00:00',
+      endTime: '2023-08-01T12:00:00',
+      registrationDeadline: '2023-07-31T23:59:59',
+      location: '地点1',
+      purpose: '目的1',
+      minParticipants: 5,
+      maxParticipants: 20,
+      registrationConditions: '条件1',
+      activityProcess: [
+        {
+          startTime: '2023-08-01T10:00:00',
+          endTime: '2023-08-01T11:00:00',
+          content: '流程1',
+        },
+      ],
+      status: 'pending',
+      currentParticipants: 10,
+      images: ['https://example.com/image1.jpg'],
+    },
+    {
+      id: 2,
+      title: '活动2',
+      isFree: false,
+      fee: 50,
+      feeDetail: '包含午餐',
+      startTime: '2023-09-15T14:00:00',
+      endTime: '2023-09-15T18:00:00',
+      registrationDeadline: '2023-09-10T23:59:59',
+      location: '地点2',
+      purpose: '目的2',
+      minParticipants: 10,
+      maxParticipants: 50,
+      registrationConditions: '条件2',
+      activityProcess: [
+        {
+          startTime: '2023-09-15T14:00:00',
+          endTime: '2023-09-15T16:00:00',
+          content: '流程2',
+        },
+      ],
+      status: 'ended',
+      currentParticipants: 30,
+      images: ['https://example.com/image2.jpg'],
+    },
+  ];
+  const [dataSource, setDataSource] = useState<Activity[]>(mockData);
   const [loading, setLoading] = useState(false);
+  const [reviewModalVisible, setReviewModalVisible] = useState(false);
+  // const [currentActivityId, setCurrentActivityId] = useState<number | undefined>(undefined);
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
 
   // 获取活动列表
   const fetchActivities = async () => {
@@ -83,6 +147,29 @@ const ActivityListPage: React.FC = () => {
     } catch (error) {
       message.error('删除失败');
     }
+  };
+
+  // 获取活动评价
+  const fetchReviews = async (activityId: number) => {
+    setReviewsLoading(true);
+    try {
+      const response = await request('/bossOfflineEvent/reviews', {
+        method: 'GET',
+        params: { activityId },
+      });
+      setReviews(response?.data || []);
+    } catch (error) {
+      message.error('获取评价失败');
+    } finally {
+      setReviewsLoading(false);
+    }
+  };
+
+  const openReviewModal = (activityId: number | undefined) => {
+    if (!activityId) return;
+    // setCurrentActivityId(activityId);
+    setReviewModalVisible(true);
+    fetchReviews(activityId);
   };
 
   // 格式化时间
@@ -265,6 +352,27 @@ const ActivityListPage: React.FC = () => {
       },
     },
     {
+      title: '评价管理',
+      key: 'review',
+      width: 120,
+      hideInSearch: true,
+      search: false,
+      render: (_: any, record: Activity) => (
+        <Button
+          type="primary"
+          size="small"
+          disabled={record.status !== 'ended'}
+          onClick={() => {
+            if (record.status === 'ended') {
+              openReviewModal(record.id);
+            }
+          }}
+        >
+          评价列表
+        </Button>
+      ),
+    },
+    {
       title: '操作',
       key: 'action',
       width: 200,
@@ -353,6 +461,7 @@ const ActivityListPage: React.FC = () => {
         dataSource={dataSource}
         loading={loading}
         rowKey="id"
+        scroll={{ x: 1400 }}
         search={{
           collapsed: false,
           collapseRender: false,
@@ -368,6 +477,89 @@ const ActivityListPage: React.FC = () => {
           </Button>,
         ]}
       />
+      <Modal
+        title="评价列表"
+        open={reviewModalVisible}
+        onCancel={() => setReviewModalVisible(false)}
+        footer={null}
+        width={1000}
+      >
+        {reviewsLoading ? (
+          <div style={{ textAlign: 'center', padding: 40 }}>加载中...</div>
+        ) : reviews.length === 0 ? (
+          <Empty description="暂无数据" />
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ background: '#f5f5f5' }}>
+                  <th style={{ padding: 12, textAlign: 'left' }}>用户ID</th>
+                  <th style={{ padding: 12, textAlign: 'left' }}>评论状态</th>
+                  <th style={{ padding: 12, textAlign: 'left' }}>活动评分</th>
+                  <th style={{ padding: 12, textAlign: 'left' }}>
+                    活动文本评论
+                  </th>
+                  <th style={{ padding: 12, textAlign: 'left' }}>
+                    活动图片评论
+                  </th>
+                  <th style={{ padding: 12, textAlign: 'left' }}>领队评分</th>
+                  <th style={{ padding: 12, textAlign: 'left' }}>
+                    领队文本评论
+                  </th>
+                  <th style={{ padding: 12, textAlign: 'left' }}>领队回复</th>
+                  <th style={{ padding: 12, textAlign: 'left' }}>操作</th>
+                  <th style={{ padding: 12, textAlign: 'left' }}>操作人</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reviews.map((r: any, idx: number) => (
+                  <tr key={idx} style={{ borderBottom: '1px solid #eee' }}>
+                    <td style={{ padding: 12 }}>
+                      {r.userName || r.userId || '无'}
+                    </td>
+                    <td style={{ padding: 12 }}>{r.status || '存在'}</td>
+                    <td style={{ padding: 12, whiteSpace: 'pre-wrap' }}>
+                      {r.scores
+                        ? `总体 ${r.scores.total}\n项目 ${r.scores.item}`
+                        : '无'}
+                    </td>
+                    <td style={{ padding: 12 }}>{r.text || '无'}</td>
+                    <td style={{ padding: 12 }}>
+                      {r.images && r.images.length > 0 ? (
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          {r.images.map((img: string, i: number) => (
+                            <img
+                              key={i}
+                              src={img}
+                              style={{
+                                width: 60,
+                                height: 60,
+                                objectFit: 'cover',
+                                borderRadius: 4,
+                              }}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        '无'
+                      )}
+                    </td>
+                    <td style={{ padding: 12 }}>{r.leaderScore ?? '无'}</td>
+                    <td style={{ padding: 12 }}>{r.leaderText || '无'}</td>
+                    <td style={{ padding: 12 }}>{r.leaderReply || '无'}</td>
+                    <td style={{ padding: 12 }}>
+                      <Button size="small" danger>
+                        删除
+                      </Button>
+                    </td>
+                    <td style={{ padding: 12 }}>{r.operator || '无'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Modal>
     </PageContainer>
   );
 };
