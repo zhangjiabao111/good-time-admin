@@ -1,7 +1,13 @@
 const routes = [
   {
+    path: '/login',
+    component: './Login',
+    layout: false,
+    hideInMenu: true,
+  },
+  {
     path: '/',
-    redirect: '/assetsManagement',
+    redirect: '/login',
   },
   {
     name: '资产管理',
