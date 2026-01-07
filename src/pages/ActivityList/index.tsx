@@ -10,14 +10,17 @@ import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { history, request } from '@umijs/max';
 import {
   Button,
-  Empty,
   Image,
+  Input,
   message,
   Modal,
   Popconfirm,
   Space,
+  Table,
   Tag,
 } from 'antd';
+import { TableProps } from 'antd/lib';
+import dayjs from 'dayjs';
 import React, { useEffect, useState } from 'react';
 
 // 活动数据类型
@@ -41,80 +44,54 @@ interface Activity {
     endTime: string;
     content: string;
   }>;
-  status: 'pending' | 'approved' | 'rejected' | 'ongoing' | 'ended';
   currentParticipants: number;
   images: string[];
   createTime?: string;
   updateTime?: string;
+  [prop: string]: any;
 }
 
 const ActivityListPage: React.FC = () => {
   // mack 数据
-  const mockData: Activity[] = [
-    {
-      id: 1,
-      title: '活动1',
-      isFree: true,
-      startTime: '2023-08-01T10:00:00',
-      endTime: '2023-08-01T12:00:00',
-      registrationDeadline: '2023-07-31T23:59:59',
-      location: '地点1',
-      purpose: '目的1',
-      minParticipants: 5,
-      maxParticipants: 20,
-      registrationConditions: '条件1',
-      activityProcess: [
-        {
-          startTime: '2023-08-01T10:00:00',
-          endTime: '2023-08-01T11:00:00',
-          content: '流程1',
-        },
-      ],
-      status: 'pending',
-      currentParticipants: 10,
-      images: ['https://example.com/image1.jpg'],
-    },
-    {
-      id: 2,
-      title: '活动2',
-      isFree: false,
-      fee: 50,
-      feeDetail: '包含午餐',
-      startTime: '2023-09-15T14:00:00',
-      endTime: '2023-09-15T18:00:00',
-      registrationDeadline: '2023-09-10T23:59:59',
-      location: '地点2',
-      purpose: '目的2',
-      minParticipants: 10,
-      maxParticipants: 50,
-      registrationConditions: '条件2',
-      activityProcess: [
-        {
-          startTime: '2023-09-15T14:00:00',
-          endTime: '2023-09-15T16:00:00',
-          content: '流程2',
-        },
-      ],
-      status: 'ended',
-      currentParticipants: 30,
-      images: ['https://example.com/image2.jpg'],
-    },
-  ];
-  const [dataSource, setDataSource] = useState<Activity[]>(mockData);
+  const [dataSource, setDataSource] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(false);
   const [reviewModalVisible, setReviewModalVisible] = useState(false);
   // const [currentActivityId, setCurrentActivityId] = useState<number | undefined>(undefined);
   const [reviews, setReviews] = useState<any[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(false);
 
+  const [tableParams, setTableParams] = useState<any>({
+    pagination: {
+      current: 1,
+      pageSize: 10,
+    },
+  });
+  const [currentActivityId, setCurrentActivityId] = useState<number>();
+  const [operationRow, setOperationRow] = useState<Record<string, any> | null>(
+    null,
+  );
+  const [deleteCommentReason, setDeleteCommentReason] = useState('');
+
+  const [deleteCommentModalVisible, setDeleteCommentModalVisible] =
+    useState(false);
+
+  const { TextArea } = Input;
+
   // 获取活动列表
-  const fetchActivities = async () => {
+  const fetchActivities = async ({
+    current: pageNo = 1,
+    pageSize = 10,
+  } = {}) => {
     setLoading(true);
     try {
-      const response = await request('/bossOfflineEvent/boss/page', {
-        method: 'GET',
+      const response = await request('/activity/page', {
+        method: 'POST',
+        data: {
+          pageNo,
+          pageSize,
+        },
       });
-      setDataSource(response.data || []);
+      setDataSource(response.records || []);
     } catch (error) {
       message.error('获取活动列表失败');
     } finally {
@@ -150,19 +127,35 @@ const ActivityListPage: React.FC = () => {
   };
 
   // 获取活动评价
-  const fetchReviews = async (activityId: number) => {
+  const fetchReviews = (activityId: number | undefined = currentActivityId) => {
+    if (!activityId) return;
+    setCurrentActivityId(activityId);
     setReviewsLoading(true);
-    try {
-      const response = await request('/bossOfflineEvent/reviews', {
-        method: 'GET',
-        params: { activityId },
+    const data = {
+      current: tableParams.pagination.current,
+      size: tableParams.pagination.pageSize,
+      activityId,
+    };
+    request('/activityEvaluate/page', {
+      method: 'GET',
+      data,
+    })
+      .then((response) => {
+        setReviews(response?.data?.records || []);
+        setTableParams({
+          pagination: {
+            current: response?.data?.current,
+            pageSize: response?.data?.size,
+            total: response?.data?.total,
+          },
+        });
+      })
+      .catch(() => {
+        message.error('获取评价失败');
+      })
+      .finally(() => {
+        setReviewsLoading(false);
       });
-      setReviews(response?.data || []);
-    } catch (error) {
-      message.error('获取评价失败');
-    } finally {
-      setReviewsLoading(false);
-    }
   };
 
   const openReviewModal = (activityId: number | undefined) => {
@@ -170,10 +163,16 @@ const ActivityListPage: React.FC = () => {
     // setCurrentActivityId(activityId);
     setReviewModalVisible(true);
     fetchReviews(activityId);
+    setTableParams({
+      pagination: {
+        current: 1,
+        pageSize: 10,
+      },
+    });
   };
 
   // 格式化时间
-  const formatTime = (timeStr: string) => {
+  const formatTime = (timeStr: number) => {
     const date = new Date(timeStr);
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
@@ -201,8 +200,47 @@ const ActivityListPage: React.FC = () => {
     return `${minutes}分钟`;
   };
 
+  const handleDeleteComment = (row: Record<string, any>) => {
+    setDeleteCommentReason('');
+    setOperationRow(row);
+    setDeleteCommentModalVisible(true);
+  };
+
+  const handleDeleteCommentConfirm = async () => {
+    if (!deleteCommentReason) {
+      message.error('请填写删除原因');
+    } else {
+      const data = {
+        id: operationRow?.id,
+        deleteReason: deleteCommentReason,
+      };
+      const res = await request('/activityEvaluate/del', {
+        method: 'POST',
+        data,
+      });
+      if (res.code === 200) {
+        message.success('删除成功');
+        fetchReviews();
+        //TODO 提交删除信息
+        setDeleteCommentModalVisible(false);
+      } else {
+        message.error(res.msg);
+      }
+    }
+  };
+
+  const statusTitleMap = ['总体', '项目', '氛围', '时长', '费用', '人数'];
+
+  const statusMap = {
+    5: '非常满意',
+    4: '满意',
+    3: '一般',
+    2: '差',
+    1: '非常差',
+  };
+
   useEffect(() => {
-    fetchActivities();
+    // fetchActivities();
   }, []);
 
   const columns = [
@@ -215,15 +253,14 @@ const ActivityListPage: React.FC = () => {
       render: (_: any, record: Activity) => (
         <Image.PreviewGroup>
           <Space>
-            {record.images?.slice(0, 3).map((img, index) => (
-              <Image
-                key={index}
-                width={60}
-                height={40}
-                src={img}
-                style={{ objectFit: 'cover', borderRadius: 4 }}
-              />
-            ))}
+            {/* {record.images?.slice(0, 3).map((img, index) => ( */}
+            <Image
+              width={60}
+              height={40}
+              src={record.mainImageUrl}
+              style={{ objectFit: 'cover', borderRadius: 4 }}
+            />
+            {/* ))} */}
           </Space>
         </Image.PreviewGroup>
       ),
@@ -251,12 +288,12 @@ const ActivityListPage: React.FC = () => {
           };
         },
       },
-      render: (_: any, record: Activity) => formatTime(record.startTime),
+      render: (_: any, record: Activity) => formatTime(record.startTimeStamp),
     },
     {
       title: '活动地点',
-      dataIndex: 'location',
-      key: 'location',
+      dataIndex: 'addressDetail',
+      key: 'addressDetail',
       width: 120,
       ellipsis: true,
       hideInSearch: false,
@@ -277,11 +314,9 @@ const ActivityListPage: React.FC = () => {
       },
       render: (_: any, record: Activity) => {
         const statusMap = {
-          pending: { color: 'orange', text: '待审批' },
-          approved: { color: 'green', text: '已通过' },
-          rejected: { color: 'red', text: '已拒绝' },
-          ongoing: { color: 'blue', text: '进行中' },
-          ended: { color: 'gray', text: '已结束' },
+          1: { color: 'orange', text: '未开始' },
+          2: { color: 'green', text: '活动进行' },
+          3: { color: 'red', text: '活动已结束' },
         };
         const config = statusMap[record.status as keyof typeof statusMap] || {
           color: 'default',
@@ -299,10 +334,10 @@ const ActivityListPage: React.FC = () => {
       render: (_: any, record: Activity) => (
         <div>
           <div>
-            {record.currentParticipants}/{record.maxParticipants}
+            {record.registeredCount} / {record.maxNumber}
           </div>
           <div style={{ fontSize: '12px', color: '#666' }}>
-            最少{record.minParticipants}人
+            最少{record.minNumber}人
           </div>
         </div>
       ),
@@ -315,16 +350,11 @@ const ActivityListPage: React.FC = () => {
       search: false,
       render: (_: any, record: Activity) => (
         <div>
-          {record.isFree ? (
+          {!record.needFee ? (
             <Tag color="green">免费</Tag>
           ) : (
             <div>
               <div>¥{record.fee}</div>
-              {record.feeDetail && (
-                <div style={{ fontSize: '12px', color: '#666' }}>
-                  {record.feeDetail}
-                </div>
-              )}
             </div>
           )}
         </div>
@@ -338,7 +368,7 @@ const ActivityListPage: React.FC = () => {
       hideInSearch: true,
       search: false,
       render: (_: any, record: Activity) => {
-        const countdown = getCountdown(record.endTime);
+        const countdown = getCountdown(record.endTimeStamp);
         return (
           <div
             style={{
@@ -361,9 +391,9 @@ const ActivityListPage: React.FC = () => {
         <Button
           type="primary"
           size="small"
-          disabled={record.status !== 'ended'}
+          disabled={record.status !== 3}
           onClick={() => {
-            if (record.status === 'ended') {
+            if (record.status === 3) {
               openReviewModal(record.id);
             }
           }}
@@ -441,6 +471,173 @@ const ActivityListPage: React.FC = () => {
     },
   ];
 
+  const reviewsColumns = [
+    {
+      title: '用户ID',
+      dataIndex: 'userId',
+      textWrap: 'word-break',
+      render: (val) => <div style={{ width: '120px' }}>{val}</div>,
+    },
+    {
+      title: '评论状态',
+      dataIndex: 'status',
+      width: 120,
+      render: (value: any) => (
+        <div
+          style={{
+            width: '100px',
+            ...(value === 2 ? { color: '#ef4444' } : {}),
+          }}
+        >
+          {value === 1 ? '存在' : value === 2 ? '已删除' : '无'}
+        </div>
+      ),
+    },
+    {
+      title: '活动评分',
+      dataIndex: 'activityEvaluateItemList',
+      render: (v) => (
+        <div style={{ width: '120px' }}>
+          {v
+            ?.sort((a, b) => a.item - b.item)
+            .map((item, index) => (
+              <div key={index}>
+                <span>{statusTitleMap[index]}：</span>
+                <span>{statusMap[item.rating]}</span>
+              </div>
+            )) || '无'}
+        </div>
+      ),
+    },
+    {
+      title: '活动文本评论',
+      dataIndex: 'evaluateContent',
+      render: (v) => (
+        <div style={{ width: '200px', wordBreak: 'break-all' }}>
+          {v || '无'}
+        </div>
+      ),
+    },
+    {
+      title: '活动图片评论',
+      dataIndex: 'activityEvaluateImageList',
+      render: (v) => (
+        <div style={{ display: 'flex', width: '200px' }}>
+          {v?.map((item: any, i: number) => (
+            <Image key={i} src={item.imgUrl} width={60} />
+          )) || '无 '}
+        </div>
+      ),
+    },
+    {
+      title: '领队评分',
+      dataIndex: 'rating',
+      render: (val) => (
+        <div style={{ width: '120px' }}>
+          {val === 5
+            ? '非常满意'
+            : val === 4
+            ? '满意'
+            : val === 3
+            ? '一般'
+            : val === 2
+            ? '差'
+            : val === 1
+            ? '非常差'
+            : '无'}
+        </div>
+      ),
+    },
+    {
+      title: '评论发布时间',
+      dataIndex: 'createTime',
+      width: 120,
+      render: (val) => (
+        <div style={{ width: '120px' }}>
+          {val ? dayjs(val).format('YYYY-MM-DD HH:mm') : '无'}
+        </div>
+      ),
+    },
+    {
+      title: '领队文本评论',
+      dataIndex: 'tourLeaderReply',
+      width: 120,
+      render: (val) => <div style={{ width: '120px' }}>{val || '无'}</div>,
+    },
+    {
+      title: '领队回复时间',
+      dataIndex: 'replyTime',
+      width: 120,
+      render: (val) => (
+        <div style={{ width: '120px' }}>
+          {val ? dayjs(val).format('YYYY-MM-DD HH:mm') : '无'}
+        </div>
+      ),
+    },
+    {
+      title: '操作',
+      width: 120,
+      render: (_, r) => (
+        <Button
+          disabled={r.status === 2}
+          size="small"
+          danger
+          onClick={() => handleDeleteComment(r)}
+        >
+          删除
+        </Button>
+      ),
+    },
+    {
+      title: '删除人员',
+      dataIndex: 'deleteUser',
+      width: 120,
+      render: (val) => <div style={{ width: '120px' }}>{val || '无'}</div>,
+    },
+    {
+      title: '删除时间',
+      dataIndex: 'deleteTime',
+      width: 120,
+      render: (val) => (
+        <div style={{ width: '120px' }}>
+          {val ? dayjs(val).format('YYYY-MM-DD HH:mm') : '无'}
+        </div>
+      ),
+    },
+    {
+      title: '删除理由',
+      dataIndex: 'deleteReason',
+      width: 120,
+      render: (val) => <div style={{ width: '120px' }}>{val || '无'}</div>,
+    },
+  ];
+
+  const handleTableChange: TableProps<any>['onChange'] = (
+    pagination,
+    filters,
+    sorter,
+  ) => {
+    setTableParams({
+      pagination,
+      filters,
+      sortOrder: Array.isArray(sorter) ? undefined : sorter.order,
+      sortField: Array.isArray(sorter) ? undefined : sorter.field,
+    });
+
+    // `dataSource` is useless since `pageSize` changed
+    if (pagination.pageSize !== tableParams.pagination?.pageSize) {
+      setReviews([]);
+    }
+  };
+
+  useEffect(fetchReviews, [
+    tableParams.pagination?.current,
+    tableParams.pagination?.pageSize,
+    tableParams?.sortOrder,
+    tableParams?.sortField,
+    JSON.stringify(tableParams.filters),
+  ]);
+
   return (
     <PageContainer
       title="活动列表"
@@ -466,6 +663,7 @@ const ActivityListPage: React.FC = () => {
           collapsed: false,
           collapseRender: false,
         }}
+        request={fetchActivities}
         pagination={{
           defaultPageSize: 10,
           showSizeChanger: true,
@@ -482,83 +680,37 @@ const ActivityListPage: React.FC = () => {
         open={reviewModalVisible}
         onCancel={() => setReviewModalVisible(false)}
         footer={null}
-        width={1000}
+        width={1250}
       >
-        {reviewsLoading ? (
-          <div style={{ textAlign: 'center', padding: 40 }}>加载中...</div>
-        ) : reviews.length === 0 ? (
+        {/* : reviews.length === 0 ? (
           <Empty description="暂无数据" />
-        ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr style={{ background: '#f5f5f5' }}>
-                  <th style={{ padding: 12, textAlign: 'left' }}>用户ID</th>
-                  <th style={{ padding: 12, textAlign: 'left' }}>评论状态</th>
-                  <th style={{ padding: 12, textAlign: 'left' }}>活动评分</th>
-                  <th style={{ padding: 12, textAlign: 'left' }}>
-                    活动文本评论
-                  </th>
-                  <th style={{ padding: 12, textAlign: 'left' }}>
-                    活动图片评论
-                  </th>
-                  <th style={{ padding: 12, textAlign: 'left' }}>领队评分</th>
-                  <th style={{ padding: 12, textAlign: 'left' }}>
-                    领队文本评论
-                  </th>
-                  <th style={{ padding: 12, textAlign: 'left' }}>领队回复</th>
-                  <th style={{ padding: 12, textAlign: 'left' }}>操作</th>
-                  <th style={{ padding: 12, textAlign: 'left' }}>操作人</th>
-                </tr>
-              </thead>
-              <tbody>
-                {reviews.map((r: any, idx: number) => (
-                  <tr key={idx} style={{ borderBottom: '1px solid #eee' }}>
-                    <td style={{ padding: 12 }}>
-                      {r.userName || r.userId || '无'}
-                    </td>
-                    <td style={{ padding: 12 }}>{r.status || '存在'}</td>
-                    <td style={{ padding: 12, whiteSpace: 'pre-wrap' }}>
-                      {r.scores
-                        ? `总体 ${r.scores.total}\n项目 ${r.scores.item}`
-                        : '无'}
-                    </td>
-                    <td style={{ padding: 12 }}>{r.text || '无'}</td>
-                    <td style={{ padding: 12 }}>
-                      {r.images && r.images.length > 0 ? (
-                        <div style={{ display: 'flex', gap: 8 }}>
-                          {r.images.map((img: string, i: number) => (
-                            <img
-                              key={i}
-                              src={img}
-                              style={{
-                                width: 60,
-                                height: 60,
-                                objectFit: 'cover',
-                                borderRadius: 4,
-                              }}
-                            />
-                          ))}
-                        </div>
-                      ) : (
-                        '无'
-                      )}
-                    </td>
-                    <td style={{ padding: 12 }}>{r.leaderScore ?? '无'}</td>
-                    <td style={{ padding: 12 }}>{r.leaderText || '无'}</td>
-                    <td style={{ padding: 12 }}>{r.leaderReply || '无'}</td>
-                    <td style={{ padding: 12 }}>
-                      <Button size="small" danger>
-                        删除
-                      </Button>
-                    </td>
-                    <td style={{ padding: 12 }}>{r.operator || '无'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        )  */}
+        <Table<any>
+          scroll={{
+            x: true,
+            y: 500,
+          }}
+          columns={reviewsColumns}
+          rowKey={(record) => record.id}
+          dataSource={reviews}
+          pagination={tableParams.pagination}
+          loading={reviewsLoading}
+          onChange={handleTableChange}
+        />
+      </Modal>
+      <Modal
+        title="确定删除"
+        open={deleteCommentModalVisible}
+        onCancel={() => setDeleteCommentModalVisible(false)}
+        onOk={() => handleDeleteCommentConfirm()}
+        width={500}
+      >
+        <TextArea
+          value={deleteCommentReason}
+          onChange={(e) => setDeleteCommentReason(e.target.value)}
+          rows={5}
+          style={{ resize: 'none' }}
+        />
       </Modal>
     </PageContainer>
   );
