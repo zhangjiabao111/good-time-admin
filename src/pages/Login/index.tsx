@@ -9,13 +9,16 @@ const Login: React.FC = () => {
 
   useEffect(() => {
     // 如果已经登录，跳转到首页
-    const token = localStorage.getItem('token');
-    if (token) {
-      history.push('/assetsManagement/assetSystem');
-    }
+    // const token = localStorage.getItem('token');
+    // if (token) {
+    //   history.push('/assetsManagement/assetSystem');
+    // }
   }, []);
 
-  const handleLogin = async (values: { username: string; password: string }) => {
+  const handleLogin = async (values: {
+    username: string;
+    password: string;
+  }) => {
     try {
       const res = await authLogin({
         username: values.username,
@@ -74,4 +77,3 @@ const Login: React.FC = () => {
 };
 
 export default Login;
-
