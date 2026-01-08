@@ -94,3 +94,31 @@ export async function deleteMember(
     ...(options || {}),
   });
 }
+
+export async function addExtraPermissionForMember(
+  userId: string,
+  body: any,
+  options?: { [key: string]: any },
+) {
+  return request<BOSS.RBoolean>(`${BASE_URL}/user/inner/${userId}/permission`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  });
+}
+
+export async function deleteExtraPermissionForMember(
+  userId: string,
+  options?: { [key: string]: any },
+) {
+  return request<BOSS.RBoolean>(`${BASE_URL}/user/inner/${userId}/permission`, {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    ...(options || {}),
+  });
+}

@@ -35,8 +35,8 @@ interface UpdateDepartmentParams {
   status: 0 | 1 | 2;
   permsJson?: string;
 }
-/** 更新 PUT /user/dept/update */
-export async function putUpdate(
+
+export async function updateDepartment(
   body: UpdateDepartmentParams,
   options?: { [key: string]: any },
 ) {

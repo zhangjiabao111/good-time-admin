@@ -1,7 +1,7 @@
 import {
   getDepartmentById,
   postAdd,
-  putUpdate,
+  updateDepartment,
 } from '@/services/authManage/department';
 import type { AddDepartmentParams } from '@/types/asset';
 import {
@@ -14,8 +14,7 @@ import { useMatch, useNavigate } from '@umijs/max';
 import { Card, message, Space, Spin } from 'antd';
 import { useEffect, useState } from 'react';
 /**
- * 新建资产页面
- * 提供资产创建表单和相关验证
+ * 新增&&编辑部门
  */
 const AddDepartment: React.FC = () => {
   const matchUpdate = useMatch('/authManagement/department/update/:id');
@@ -54,7 +53,6 @@ const AddDepartment: React.FC = () => {
 
   const navigate = useNavigate();
 
-  // 处理表单提交
   const handleSubmit = async (params: AddDepartmentParams) => {
     if (isAdd) {
       try {
@@ -74,10 +72,9 @@ const AddDepartment: React.FC = () => {
       } catch (e) {
         message.error('新增失败');
       }
-      // 调用新增接口 + message提示 + 跳转回列表页
     } else {
       try {
-        const res = await putUpdate({
+        const res = await updateDepartment({
           id: Number(matchUpdate.params.id),
           name: params.name,
           functionDescription: params.functionDescription,
@@ -94,10 +91,8 @@ const AddDepartment: React.FC = () => {
     }
   };
 
-  // 处理返回操作
   const handleBack = () => {
     navigate('/authManagement/department');
-    // onClick={() => history.push('/AssetsManagement/AssetSystem/NewAsset')}
   };
 
   return (

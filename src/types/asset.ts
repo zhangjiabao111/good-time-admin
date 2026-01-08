@@ -89,7 +89,7 @@ export interface MemberInfo {
   name: string;
   username: string;
   mobile: string;
-  enabled: boolean;
+  status: 0 | 1 | 2;
   lastLoginTime: string;
   permsJson: PermsJson;
   departmentId: string;
