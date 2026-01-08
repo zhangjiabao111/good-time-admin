@@ -98,9 +98,3 @@ export interface MemberInfo {
   roleNames: string[];
   email: string;
 }
-
-export interface AddDepartmentParams {
-  name: string;
-  functionDescription: string;
-  status: 0 | 1 | 2;
-}

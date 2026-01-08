@@ -1,10 +1,24 @@
 import { DepartmentInfo } from '@/types/asset';
+import type { BaseResponse } from '@/types/response';
 import { request } from '@umijs/max';
 const BASE_URL = '';
 
-/** 增加 POST /user/dept/add */
-export async function postAdd(body: any, options?: { [key: string]: any }) {
-  return request<BOSS.RBoolean>(`${BASE_URL}/user/dept/add`, {
+export interface AddDepartmentParams {
+  name: string;
+  status: 0 | 1 | 2;
+  functionDescription?: string;
+  parentId?: number;
+  permsJson?: string;
+}
+interface AddDepartmentResponse extends BaseResponse {
+  data?: null;
+}
+
+export async function addDepartment(
+  body: AddDepartmentParams,
+  options?: { [key: string]: any },
+) {
+  return request<AddDepartmentResponse>(`${BASE_URL}/user/dept/add`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -14,11 +28,26 @@ export async function postAdd(body: any, options?: { [key: string]: any }) {
   });
 }
 
+interface PostListParams {
+  pageNo?: number;
+  pageSize?: number;
+  name?: string;
+  parentId?: number;
+}
+
+interface PostListResponse extends BaseResponse {
+  data?: {
+    records: DepartmentInfo[];
+    total: number;
+    size: number;
+    current: number;
+  };
+}
 export async function postList(
-  body: BOSS.ProductListRequest,
+  body: PostListParams,
   options?: { [key: string]: any },
 ) {
-  return request<BOSS.RIPageProductDTO>(`${BASE_URL}/user/dept/page`, {
+  return request<PostListResponse>(`${BASE_URL}/user/dept/page`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -30,17 +59,22 @@ export async function postList(
 
 interface UpdateDepartmentParams {
   id: number;
-  name?: string;
-  functionDescription?: string;
+  name: string;
   status: 0 | 1 | 2;
+  parentId?: number;
+  functionDescription?: string;
   permsJson?: string;
+}
+
+interface UpdateDepartmentResponse extends BaseResponse {
+  data?: null;
 }
 
 export async function updateDepartment(
   body: UpdateDepartmentParams,
   options?: { [key: string]: any },
 ) {
-  return request<BOSS.RBoolean>(`${BASE_URL}/user/dept/update`, {
+  return request<UpdateDepartmentResponse>(`${BASE_URL}/user/dept/update`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -50,9 +84,7 @@ export async function updateDepartment(
   });
 }
 
-interface GetDepartmentByIdResponse {
-  code?: number;
-  msg?: string;
+interface GetDepartmentByIdResponse extends BaseResponse {
   data?: DepartmentInfo;
 }
 
@@ -69,8 +101,11 @@ export async function getDepartmentById(
   });
 }
 
+interface DeleteDepartmentResponse extends BaseResponse {
+  data?: null;
+}
 export async function deleteDepartment(id: number) {
-  return request<BOSS.RBoolean>(`${BASE_URL}/user/dept/del/${id}`, {
+  return request<DeleteDepartmentResponse>(`${BASE_URL}/user/dept/del/${id}`, {
     method: 'DELETE',
   });
 }

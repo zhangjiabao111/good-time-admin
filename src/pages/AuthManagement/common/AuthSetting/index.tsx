@@ -71,7 +71,7 @@ const authSettingsConfig: AuthSettingConfig[] = [
         settingName: '活动列表',
       },
       {
-        settingKey: 'openCities',
+        settingKey: 'messageList',
         settingName: '开放活动城市',
       },
     ],
@@ -144,9 +144,6 @@ const getPermsFromSetting = (authSettingVal: AuthSettingVal) =>
 
 const AuthSetting: React.FC = () => {
   const navigate = useNavigate();
-  const handleBack = () => {
-    navigate('/authManagement/department');
-  };
 
   const [authSettingVal, setAuthSettingVal] = useState<AuthSettingVal>(
     Object.fromEntries(
@@ -169,6 +166,14 @@ const AuthSetting: React.FC = () => {
     '/authManagement/department/authSetting/:id',
   );
   const matchMember = useMatch('/authManagement/member/authSetting/:id');
+
+  const handleBack = () => {
+    if (!!matchDepartment) {
+      navigate('/authManagement/department');
+    } else if (!!matchMember) {
+      navigate('/authManagement/member');
+    }
+  };
 
   useEffect(() => {
     const fetchInitialDepartmentData = async () => {
@@ -233,8 +238,9 @@ const AuthSetting: React.FC = () => {
   const isAllAuthUnSelected = authSettingsConfig.every((item) =>
     item.settings.every(
       (setting) =>
-        !authSettingVal[setting.settingKey].view &&
-        !authSettingVal[setting.settingKey].edit,
+        // 理论上view 和 edit值有可能为null(未设置)，因此这里强判断===false
+        authSettingVal[setting.settingKey].view === false &&
+        authSettingVal[setting.settingKey].edit === false,
     ),
   );
 
