@@ -1,9 +1,9 @@
+import type { AddDepartmentParams } from '@/services/authManage/department';
 import {
+  addDepartment,
   getDepartmentById,
-  postAdd,
   updateDepartment,
 } from '@/services/authManage/department';
-import type { AddDepartmentParams } from '@/types/asset';
 import {
   PageContainer,
   ProForm,
@@ -56,7 +56,7 @@ const AddDepartment: React.FC = () => {
   const handleSubmit = async (params: AddDepartmentParams) => {
     if (isAdd) {
       try {
-        const res = await postAdd({
+        const res = await addDepartment({
           name: params.name,
           functionDescription: params.functionDescription,
           status: 1, // 1: 启用, 0: 禁用
@@ -82,6 +82,9 @@ const AddDepartment: React.FC = () => {
         });
         if (res.code === 200) {
           message.success('更新成功');
+          setTimeout(() => {
+            navigate('/authManagement/department');
+          }, 2000);
         } else {
           message.error('更新失败');
         }
@@ -130,7 +133,7 @@ const AddDepartment: React.FC = () => {
             <ProFormTextArea
               name="functionDescription"
               label="职能描述"
-              rules={[{ required: true, message: '请输入职能描述' }]}
+              rules={[{ message: '请输入职能描述' }]}
               placeholder="请输入职能描述"
               fieldProps={{
                 rows: 4,

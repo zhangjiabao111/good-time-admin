@@ -63,7 +63,12 @@ const AddMember: React.FC = () => {
   const handleSubmit = async (values: any) => {
     try {
       if (isAdd) {
-        const res = await addMember(values);
+        const res = await addMember({
+          name: values.name,
+          username: values.username,
+          password: values.password,
+          departmentId: values.departmentId,
+        });
         if (res.code === 200) {
           message.success('新增成功');
           setTimeout(() => {

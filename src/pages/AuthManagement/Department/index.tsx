@@ -103,7 +103,7 @@ const Department: React.FC = () => {
     {
       title: '职能描述',
       dataIndex: 'functionDescription',
-      render: (functionDescription) => functionDescription || '暂无描述',
+      ellipsis: true,
     },
     {
       title: '添加时间',
