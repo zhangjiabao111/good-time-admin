@@ -43,17 +43,17 @@ const Member: React.FC = () => {
       setLoadingSwichers((prev) => ({ ...prev, [record.id]: true }));
       const res = await updateMember({
         id: record.id,
-        enabled: !record.enabled,
+        status: record.status === 1 ? 0 : 1,
       });
       if (res.code === 200) {
-        message.success(record.enabled ? '禁用成功' : '启用成功');
+        message.success(record.status === 1 ? '禁用成功' : '启用成功');
         actionRef.current?.reload();
       } else {
-        message.error(record.enabled ? '禁用失败' : '启用失败');
+        message.error(record.status === 1 ? '禁用失败' : '启用失败');
       }
       setLoadingSwichers((prev) => ({ ...prev, [record.id]: false }));
     } catch (error) {
-      message.error(record.enabled ? '禁用失败' : '启用失败');
+      message.error(record.status === 1 ? '禁用失败' : '启用失败');
       setLoadingSwichers((prev) => ({ ...prev, [record.id]: false }));
     }
   }, []);
@@ -116,10 +116,10 @@ const Member: React.FC = () => {
     },
     {
       title: '是否启用',
-      dataIndex: 'enabled',
+      dataIndex: 'status',
       render: (_, record) => (
         <Switch
-          checked={record.enabled}
+          checked={record.status === 1}
           loading={loadingSwichers[record.id]}
           onChange={() => handleToggleEnabled(record)}
         />
@@ -133,7 +133,13 @@ const Member: React.FC = () => {
       search: false,
       render: (_, record) => (
         <Space>
-          <Button type="link" icon={<SettingOutlined />} onClick={() => {}}>
+          <Button
+            type="link"
+            icon={<SettingOutlined />}
+            onClick={() =>
+              navigate(`/authManagement/member/authSetting/${record.id}`)
+            }
+          >
             权限设置
           </Button>
           <Button
@@ -160,8 +166,7 @@ const Member: React.FC = () => {
     },
   ];
 
-  const handleRequest = async (params: any, sort: any, filter: any) => {
-    console.log(params, sort, filter);
+  const handleRequest = async (params: any) => {
     const res = await postList({
       pageNo: params.current,
       pageSize: params.pageSize,
@@ -174,6 +179,9 @@ const Member: React.FC = () => {
       total: res?.data?.total || 0,
     };
   };
+
+  const filterData = (dataSource: MemberInfo[]) =>
+    dataSource.filter((item: MemberInfo) => item.status !== 2);
 
   return (
     <PageContainer
@@ -197,11 +205,9 @@ const Member: React.FC = () => {
           </Button>,
         ]}
         request={handleRequest}
+        postData={filterData}
         pagination={{ pageSize: 10 }}
         rowKey="id"
-        // search={{
-        //   // filterType: 'light',
-        // }}
       />
     </PageContainer>
   );

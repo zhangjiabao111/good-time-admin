@@ -1,7 +1,7 @@
 import {
   deleteDepartment,
   postList,
-  putUpdate,
+  updateDepartment,
 } from '@/services/authManage/department';
 import type { DepartmentInfo } from '@/types/asset';
 import {
@@ -57,7 +57,7 @@ const Department: React.FC = () => {
   const handleToggleStatus = async (record: DepartmentInfo) => {
     try {
       setLoadingSwichers({ ...loadingSwichers, [record.id]: true });
-      const res = await putUpdate({
+      const res = await updateDepartment({
         id: record.id,
         status: record.status === 1 ? 0 : 1,
         name: record.name,
@@ -77,7 +77,6 @@ const Department: React.FC = () => {
     }
   };
 
-  // 处理删除
   const handleDelete = async (id?: number) => {
     if (!id) {
       return;
@@ -90,10 +89,6 @@ const Department: React.FC = () => {
       } else {
         message.error('删除失败');
       }
-      // TODO: 调用删除API
-      // await deleteDepartment(id);
-      // 刷新列表
-      // window.location.reload();
     } catch (error) {
       message.error('删除失败');
     }

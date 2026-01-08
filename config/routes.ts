@@ -163,9 +163,16 @@ const routes = [
         hideInMenu: true,
       },
       {
-        name: '权限设置',
+        name: '部门权限设置',
         path: '/authManagement/department/authSetting/:id',
-        component: './AuthManagement/components/AuthSetting',
+        component: './AuthManagement/common/AuthSetting',
+        hideInBreadcrumb: true,
+        hideInMenu: true,
+      },
+      {
+        name: '成员权限设置',
+        path: '/authManagement/member/authSetting/:id',
+        component: './AuthManagement/common/AuthSetting',
         hideInBreadcrumb: true,
         hideInMenu: true,
       },
