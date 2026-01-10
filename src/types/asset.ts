@@ -64,10 +64,37 @@ export interface UpdateAssetParams extends CreateAssetParams {
   productId: string;
 }
 
+type PermsJson = {
+  [key: string]: {
+    [key: string]: {
+      view: boolean;
+      edit: boolean;
+    };
+  };
+};
 // 部门列表info
-export interface departmentInfo {
-  productId?: string;
+export interface DepartmentInfo {
+  id: number;
   name: string;
-  description: string;
+  status: 0 | 1 | 2;
+  createTime: string;
+  updateTime: string;
+  functionDescription: string;
+  permsJson: PermsJson;
   [key: string]: any;
+}
+
+export interface MemberInfo {
+  id: number;
+  name: string;
+  username: string;
+  mobile: string;
+  status: 0 | 1 | 2;
+  lastLoginTime: string;
+  permsJson: PermsJson;
+  departmentId: string;
+  departmentName: string;
+  roleIds: number[];
+  roleNames: string[];
+  email: string;
 }
