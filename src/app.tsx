@@ -1,6 +1,9 @@
 // import './styles/button-theme.css';
 // 运行时配置
 // 全局初始化数据配置，用于 Layout 用户信息和权限初始化
+
+import { RequestConfig } from '@umijs/max';
+
 // 更多信息见文档：https://umijs.org/docs/api/runtime-config#getinitialstate
 export async function getInitialState(): Promise<{
   name: string;
@@ -54,7 +57,8 @@ if (typeof window !== 'undefined') {
   };
 }
 // 在 app.ts 或全局配置中添加
-export const request = {
+export const request: RequestConfig = {
+  baseURL: '/api',
   timeout: 30000,
   errorConfig: {
     errorHandler: (error: any) => {
