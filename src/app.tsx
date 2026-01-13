@@ -1,6 +1,9 @@
 // import './styles/button-theme.css';
 // 运行时配置
 // 全局初始化数据配置，用于 Layout 用户信息和权限初始化
+
+import { history, RequestConfig } from '@umijs/max';
+
 // 更多信息见文档：https://umijs.org/docs/api/runtime-config#getinitialstate
 export async function getInitialState(): Promise<{
   name: string;
@@ -54,7 +57,8 @@ if (typeof window !== 'undefined') {
   };
 }
 // 在 app.ts 或全局配置中添加
-export const request = {
+export const request: RequestConfig = {
+  baseURL: '/api',
   timeout: 30000,
   errorConfig: {
     errorHandler: (error: any) => {
@@ -99,4 +103,19 @@ export const request = {
       return response;
     },
   ],
+};
+
+// 路由守卫
+const whiteRoutes = ['/login'];
+export const onRouteChange = ({ location }) => {
+  const pathname = location.pathname;
+
+  // 检查需要认证的路由
+  if (!whiteRoutes.some((route) => pathname.startsWith(route))) {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      // 取消当前导航并跳转到登录页
+      history.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
+    }
+  }
 };
