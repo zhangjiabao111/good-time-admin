@@ -49,7 +49,7 @@ const ActivityCreatePage: React.FC = () => {
   // 保存活动
   const handleSave = async (values: Activity) => {
     try {
-      await request('/bossOfflineEvent/backEndCreate', {
+      await request('/activity/create', {
         method: 'POST',
         data: values,
       });
@@ -96,7 +96,7 @@ const ActivityCreatePage: React.FC = () => {
           />
 
           <ProFormSelect
-            name="purpose"
+            name="target"
             label="活动目的"
             rules={[{ required: true, message: '请选择活动目的' }]}
             options={purposeOptions}
@@ -106,7 +106,7 @@ const ActivityCreatePage: React.FC = () => {
 
           {/* 费用信息 */}
           <ProFormSwitch
-            name="isFree"
+            name="needFee"
             label="是否免费"
             checkedChildren="免费"
             unCheckedChildren="收费"
@@ -116,7 +116,7 @@ const ActivityCreatePage: React.FC = () => {
 
           <ProForm.Item shouldUpdate>
             {(form) => {
-              const isFree = form.getFieldValue('isFree');
+              const isFree = form.getFieldValue('needFee');
               return !isFree ? (
                 <Space direction="vertical" style={{ width: '100%' }}>
                   <ProFormDigit
@@ -130,7 +130,7 @@ const ActivityCreatePage: React.FC = () => {
                     }}
                     colProps={{ span: 12 }}
                   />
-                  <ProFormTextArea
+                  {/* <ProFormTextArea
                     name="feeDetail"
                     label="费用明细"
                     placeholder="请输入费用明细说明"
@@ -138,7 +138,7 @@ const ActivityCreatePage: React.FC = () => {
                       rows: 3,
                     }}
                     colProps={{ span: 12 }}
-                  />
+                  /> */}
                 </Space>
               ) : null;
             }}
@@ -146,7 +146,7 @@ const ActivityCreatePage: React.FC = () => {
 
           {/* 时间信息 */}
           <ProFormDateTimePicker
-            name="startTime"
+            name="startTimeStamp"
             label="活动开始时间"
             rules={[{ required: true, message: '请选择活动开始时间' }]}
             fieldProps={{
@@ -157,7 +157,7 @@ const ActivityCreatePage: React.FC = () => {
           />
 
           <ProFormDateTimePicker
-            name="endTime"
+            name="endTimeStamp"
             label="活动结束时间"
             rules={[{ required: true, message: '请选择活动结束时间' }]}
             fieldProps={{
@@ -168,7 +168,7 @@ const ActivityCreatePage: React.FC = () => {
           />
 
           <ProFormDateTimePicker
-            name="registrationDeadline"
+            name="signUpEndTimeStamp"
             label="报名截止时间"
             rules={[{ required: true, message: '请选择报名截止时间' }]}
             fieldProps={{
@@ -180,7 +180,7 @@ const ActivityCreatePage: React.FC = () => {
 
           {/* 地点信息 */}
           <ProFormText
-            name="location"
+            name="city"
             label="活动地点"
             rules={[{ required: true, message: '请输入活动地点' }]}
             placeholder="请输入活动地点"
@@ -188,7 +188,7 @@ const ActivityCreatePage: React.FC = () => {
           />
 
           <ProFormTextArea
-            name="locationDetail"
+            name="addressDetail"
             label="详细地址"
             placeholder="请输入详细地址（支持短信模板）"
             fieldProps={{
@@ -199,7 +199,7 @@ const ActivityCreatePage: React.FC = () => {
 
           {/* 人数信息 */}
           <ProFormDigit
-            name="minParticipants"
+            name="minNumber"
             label="最少人数"
             rules={[{ required: true, message: '请输入最少人数' }]}
             placeholder="最少人数"
@@ -210,7 +210,7 @@ const ActivityCreatePage: React.FC = () => {
           />
 
           <ProFormDigit
-            name="maxParticipants"
+            name="maxNumber"
             label="最多人数"
             rules={[{ required: true, message: '请输入最多人数' }]}
             placeholder="最多人数"
@@ -234,7 +234,7 @@ const ActivityCreatePage: React.FC = () => {
 
           {/* 活动流程 */}
           <ProFormTextArea
-            name="activityProcess"
+            name="content"
             label="活动流程"
             rules={[{ required: true, message: '请输入活动流程' }]}
             placeholder="请按以下格式输入活动流程：&#10;14:00-15:00 开场介绍&#10;15:00-16:00 互动环节&#10;16:00-17:00 总结分享"
@@ -247,7 +247,7 @@ const ActivityCreatePage: React.FC = () => {
 
           {/* 活动图片 */}
           <ProFormTextArea
-            name="images"
+            name="mainImageUrl"
             label="活动图片"
             rules={[{ required: true, message: '请上传活动图片' }]}
             placeholder="请输入图片URL（支持多张，用逗号分隔）"
