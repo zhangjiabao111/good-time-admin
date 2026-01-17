@@ -352,7 +352,7 @@ const NewAsset: React.FC = () => {
             min={0}
             rules={[
               { required: true, message: '请输入有效时长' },
-              { min: 0, message: '有效时长不能小于0' },
+              { type: 'number', min: 0, message: '有效时长不能小于0' },
             ]}
             placeholder="请输入有效时长"
             fieldProps={{
