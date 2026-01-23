@@ -110,8 +110,8 @@ const NewAsset: React.FC = () => {
       clearInterval(progressInterval);
       setUploadProgress(100);
 
-      if (response && response.length > 0) {
-        onSuccess(response[0]);
+      if (response?.data?.length > 0) {
+        onSuccess(response.data[0]);
         message.success('文件上传成功！');
       } else {
         throw new Error('上传失败');
