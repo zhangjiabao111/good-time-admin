@@ -110,8 +110,8 @@ const NewAsset: React.FC = () => {
       clearInterval(progressInterval);
       setUploadProgress(100);
 
-      if (response && response.length > 0) {
-        onSuccess(response[0]);
+      if (response?.data?.length > 0) {
+        onSuccess(response.data[0]);
         message.success('文件上传成功！');
       } else {
         throw new Error('上传失败');
@@ -352,7 +352,7 @@ const NewAsset: React.FC = () => {
             min={0}
             rules={[
               { required: true, message: '请输入有效时长' },
-              { min: 0, message: '有效时长不能小于0' },
+              { type: 'number', min: 0, message: '有效时长不能小于0' },
             ]}
             placeholder="请输入有效时长"
             fieldProps={{

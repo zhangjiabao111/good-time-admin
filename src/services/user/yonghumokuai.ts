@@ -1,7 +1,7 @@
 // @ts-ignore
 /* eslint-disable */
 import { request } from '@umijs/max';
-const BASE_URL = 'https://localhost:18085';
+const BASE_URL = '';
 
 /** 上传多个图片 POST /user/images/update */
 export async function postUserImagesUpdate(

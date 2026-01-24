@@ -108,7 +108,7 @@ const ReportListPage: React.FC = () => {
           ...params,
         },
       });
-      setDataSource(response.data?.records || []);
+      setDataSource(response?.records || []);
     } catch (error) {
       message.error('获取举报列表失败');
     } finally {
