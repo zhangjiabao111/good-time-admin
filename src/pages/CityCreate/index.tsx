@@ -5,7 +5,7 @@ import {
   ProFormText,
   ProFormTextArea,
 } from '@ant-design/pro-components';
-import { request, useNavigate } from '@umijs/max';
+import { useNavigate } from '@umijs/max';
 import { Card, Space, message } from 'antd';
 import React, { useState } from 'react';
 
@@ -65,13 +65,11 @@ const CityCreatePage: React.FC = () => {
   const [form] = ProForm.useForm();
   const [, setSelectedCityCode] = useState<string>('');
 
-  // 保存城市配置
+  // 保存城市配置（使用 mock 数据）
   const handleSave = async (values: CityConfig) => {
     try {
-      await request('/bossOfflineEvent/offlineCities', {
-        method: 'POST',
-        data: values,
-      });
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 500));
       message.success('城市配置创建成功');
       navigate('/operation/cityConfig');
     } catch (error) {

@@ -1,9 +1,4 @@
-import type { AddDepartmentParams } from '@/services/authManage/department';
-import {
-  addDepartment,
-  getDepartmentById,
-  updateDepartment,
-} from '@/services/authManage/department';
+import type { AddDepartmentParams } from '@/types/asset';
 import {
   PageContainer,
   ProForm,
@@ -13,6 +8,39 @@ import {
 import { useMatch, useNavigate } from '@umijs/max';
 import { Card, message, Space, Spin } from 'antd';
 import { useEffect, useState } from 'react';
+
+// 部门详细 mock 数据
+const departmentDetailMock = [
+  {
+    id: 1,
+    name: '管理员',
+    functionDescription: '系统管理员，拥有所有权限',
+    status: 1,
+    createTime: '2024-01-01 10:00:00',
+  },
+  {
+    id: 2,
+    name: '运营部',
+    functionDescription: '负责活动管理和用户运营',
+    status: 1,
+    createTime: '2024-01-02 14:30:00',
+  },
+  {
+    id: 3,
+    name: '市场部',
+    functionDescription: '负责市场推广和营销活动',
+    status: 1,
+    createTime: '2024-01-03 09:15:00',
+  },
+  {
+    id: 4,
+    name: '客服部',
+    functionDescription: '处理用户咨询和投诉',
+    status: 0,
+    createTime: '2024-01-04 11:20:00',
+  },
+];
+
 /**
  * 新增&&编辑部门
  */
@@ -28,13 +56,27 @@ const AddDepartment: React.FC = () => {
     status: 1,
   });
 
+  // 获取部门详情（使用 mock 数据）
+  const getDepartmentByIdMock = (id: string) => {
+    return departmentDetailMock.find((item) => item.id === Number(id)) || {
+      id: Number(id),
+      name: '未知部门',
+      functionDescription: '',
+      status: 1,
+      createTime: '',
+    };
+  };
+
   useEffect(() => {
     const fetchInitialData = async () => {
       if (isUpdate) {
         try {
-          const res = await getDepartmentById(matchUpdate.params.id as string);
-          console.log(res);
-          const departmentData = res?.data;
+          // 模拟 API 延迟
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          // 使用 mock 数据
+          const departmentData = getDepartmentByIdMock(
+            matchUpdate.params.id as string,
+          );
           if (departmentData) {
             setInitialValues({
               name: departmentData.name || '',
@@ -53,41 +95,27 @@ const AddDepartment: React.FC = () => {
 
   const navigate = useNavigate();
 
+  // 提交表单（使用 mock 数据）
   const handleSubmit = async (params: AddDepartmentParams) => {
     if (isAdd) {
       try {
-        const res = await addDepartment({
-          name: params.name,
-          functionDescription: params.functionDescription,
-          status: 1, // 1: 启用, 0: 禁用
-        });
-        if (res.code === 200) {
-          message.success('新增成功');
-          setTimeout(() => {
-            navigate('/authManagement/department');
-          }, 2000);
-        } else {
-          message.error('新增失败');
-        }
+        // 模拟 API 延迟
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        message.success('新增成功');
+        setTimeout(() => {
+          navigate('/authManagement/department');
+        }, 2000);
       } catch (e) {
         message.error('新增失败');
       }
     } else {
       try {
-        const res = await updateDepartment({
-          id: Number(matchUpdate.params.id),
-          name: params.name,
-          functionDescription: params.functionDescription,
-          status: initialValues.status,
-        });
-        if (res.code === 200) {
-          message.success('更新成功');
-          setTimeout(() => {
-            navigate('/authManagement/department');
-          }, 2000);
-        } else {
-          message.error('更新失败');
-        }
+        // 模拟 API 延迟
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        message.success('更新成功');
+        setTimeout(() => {
+          navigate('/authManagement/department');
+        }, 2000);
       } catch (e) {
         message.error('更新失败');
       }

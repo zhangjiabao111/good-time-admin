@@ -1,12 +1,5 @@
-import {
-  getDepartmentById,
-  updateDepartment,
-} from '@/services/authManage/department';
-import {
-  addExtraPermissionForMember,
-  getMemberById,
-} from '@/services/authManage/member';
 import type { DepartmentInfo, MemberInfo } from '@/types/asset';
+import { departmentMock } from '@/mock';
 import { PageContainer, ProCard } from '@ant-design/pro-components';
 import { useMatch, useNavigate } from '@umijs/max';
 import {
@@ -108,6 +101,114 @@ const authSettingsConfig: AuthSettingConfig[] = [
   },
 ];
 
+// 成员 mock 数据
+const memberDetailMock: MemberInfo[] = [
+  {
+    id: 1,
+    username: 'admin',
+    name: '管理员',
+    email: 'admin@example.com',
+    departmentId: 1,
+    status: 1,
+    addTime: '2024-01-01 10:00:00',
+    lastLoginTime: '2024-01-15 14:30:00',
+    permsJson: {
+      asset: {
+        assetSystem: { view: true, edit: true },
+      },
+      offlineActivity: {
+        activityList: { view: true, edit: true },
+        messageList: { view: true, edit: true },
+      },
+      message: {
+        openCities: { view: true, edit: true },
+      },
+      report: {
+        reportList: { view: true, edit: true },
+      },
+      user: {
+        userDataGeneration: { view: true, edit: true },
+      },
+    },
+  },
+  {
+    id: 2,
+    username: 'operator1',
+    name: '运营员1',
+    email: 'operator1@example.com',
+    departmentId: 2,
+    status: 1,
+    addTime: '2024-01-02 11:00:00',
+    lastLoginTime: '2024-01-14 16:45:00',
+    permsJson: {
+      offlineActivity: {
+        activityList: { view: true, edit: true },
+        messageList: { view: true, edit: false },
+      },
+      message: {
+        openCities: { view: true, edit: true },
+      },
+    },
+  },
+];
+
+// 部门详细 mock 数据（带权限信息）
+const departmentDetailMock: DepartmentInfo[] = [
+  {
+    id: 1,
+    name: '管理员',
+    functionDescription: '系统管理员，拥有所有权限',
+    status: 1,
+    createTime: '2024-01-01 10:00:00',
+    permsJson: {
+      asset: {
+        assetSystem: { view: true, edit: true },
+      },
+      offlineActivity: {
+        activityList: { view: true, edit: true },
+        messageList: { view: true, edit: true },
+      },
+      message: {
+        openCities: { view: true, edit: true },
+      },
+      report: {
+        reportList: { view: true, edit: true },
+      },
+      user: {
+        userDataGeneration: { view: true, edit: true },
+      },
+    },
+  },
+  {
+    id: 2,
+    name: '运营部',
+    functionDescription: '负责活动管理和用户运营',
+    status: 1,
+    createTime: '2024-01-02 14:30:00',
+    permsJson: {
+      offlineActivity: {
+        activityList: { view: true, edit: true },
+        messageList: { view: true, edit: false },
+      },
+      message: {
+        openCities: { view: true, edit: true },
+      },
+    },
+  },
+  {
+    id: 3,
+    name: '市场部',
+    functionDescription: '负责市场推广和营销活动',
+    status: 1,
+    createTime: '2024-01-03 09:15:00',
+    permsJson: {
+      user: {
+        userDataGeneration: { view: true, edit: true },
+      },
+    },
+  },
+];
+
 // 将接口查询到的部门信息或成员信息中的权限信息提取出来,并转为AuthSettingVal state的格式
 const departmentOrMemberInfo2AuthSettingVal = (
   data: DepartmentInfo | MemberInfo,
@@ -175,13 +276,42 @@ const AuthSetting: React.FC = () => {
     }
   };
 
+  // 获取部门详情（使用 mock 数据）
+  const getDepartmentByIdMock = (id: string) => {
+    return departmentDetailMock.find((item) => item.id === Number(id)) || {
+      id: Number(id),
+      name: '未知部门',
+      functionDescription: '',
+      status: 1,
+      createTime: '',
+      permsJson: {},
+    };
+  };
+
+  // 获取成员详情（使用 mock 数据）
+  const getMemberByIdMock = (id: string) => {
+    return memberDetailMock.find((item) => item.id === Number(id)) || {
+      id: Number(id),
+      username: 'unknown',
+      name: '未知成员',
+      email: '',
+      departmentId: 1,
+      status: 1,
+      addTime: '',
+      lastLoginTime: '',
+      permsJson: {},
+    };
+  };
+
   useEffect(() => {
     const fetchInitialDepartmentData = async () => {
       try {
-        const res = await getDepartmentById(
+        // 模拟 API 延迟
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        // 使用 mock 数据
+        const data = getDepartmentByIdMock(
           matchDepartment?.params?.id as string,
         );
-        const data = res?.data;
         if (data) {
           setDepartmentData(data);
           setAuthSettingVal(departmentOrMemberInfo2AuthSettingVal(data, false));
@@ -193,8 +323,10 @@ const AuthSetting: React.FC = () => {
 
     const fetchInitialMemberData = async () => {
       try {
-        const res = await getMemberById(matchMember?.params?.id as string);
-        const data = res?.data;
+        // 模拟 API 延迟
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        // 使用 mock 数据
+        const data = getMemberByIdMock(matchMember?.params?.id as string);
         if (data) {
           setMemberData(data);
           setAuthSettingVal(departmentOrMemberInfo2AuthSettingVal(data, null));
@@ -256,39 +388,19 @@ const AuthSetting: React.FC = () => {
     });
   };
 
+  // 保存权限设置（使用 mock 数据）
   const handleSave = async () => {
-    if (!!matchDepartment) {
-      try {
-        const res = await updateDepartment({
-          id: Number(matchDepartment?.params?.id),
-          status: departmentData?.status ?? 1,
-          name: departmentData?.name ?? '',
-          permsJson: JSON.stringify(getPermsFromSetting(authSettingVal)),
-        });
-        if (res.code === 200) {
-          message.success('保存成功');
-          navigate('/authManagement/department');
-        } else {
-          message.error('保存失败');
-        }
-      } catch (e) {
-        message.error('保存失败');
+    try {
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      message.success('保存成功');
+      if (!!matchDepartment) {
+        navigate('/authManagement/department');
+      } else if (!!matchMember) {
+        navigate('/authManagement/member');
       }
-    } else if (!!matchMember) {
-      try {
-        const res = await addExtraPermissionForMember(
-          matchMember?.params?.id as string,
-          getPermsFromSetting(authSettingVal),
-        );
-        if (res.code === 200) {
-          message.success('保存成功');
-          navigate('/authManagement/member');
-        } else {
-          message.error('保存失败');
-        }
-      } catch (e) {
-        message.error('保存失败');
-      }
+    } catch (e) {
+      message.error('保存失败');
     }
   };
 
