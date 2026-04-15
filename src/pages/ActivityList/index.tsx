@@ -455,7 +455,7 @@ const ActivityListPage: React.FC = () => {
             icon={<EditOutlined />}
             onClick={() => {
               // 编辑活动
-              window.open(`/operation/activityEdit/${record.id}`, '_blank');
+              history.push(`/operation/activityCreate/${record.id}`);
             }}
           >
             编辑

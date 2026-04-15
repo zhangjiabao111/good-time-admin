@@ -24,7 +24,7 @@ export const layout = ({ initialState }: { initialState: any }) => {
     avatarProps: {
       src: initialState.logo,
       size: 'small',
-      title: initialState.name,
+      title: '管理员',
     },
     headerTitleRender: () => {
       return (
@@ -39,6 +39,11 @@ export const layout = ({ initialState }: { initialState: any }) => {
           缘拾管理系统
         </div>
       );
+    },
+    logout: () => {
+      localStorage.removeItem('token');
+      history.push('/login');
+      return true;
     },
   };
 };
