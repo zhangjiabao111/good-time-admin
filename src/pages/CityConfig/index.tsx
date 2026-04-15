@@ -171,7 +171,7 @@ const CityConfigPage: React.FC = () => {
             icon={<EditOutlined />}
             onClick={() => {
               // 跳转到编辑页面
-              history.push(`/operation/cityEdit/${record.id}`);
+              history.push(`/operation/cityCreate/${record.id}`);
             }}
           >
             编辑
