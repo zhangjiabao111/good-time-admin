@@ -1,4 +1,3 @@
-import MessageService from '@/services/message';
 import {
   DeleteOutlined,
   EditOutlined,
@@ -38,29 +37,110 @@ interface User {
   avatar?: string;
 }
 
+// 消息 mock 数据
+const messageMock: Message[] = [
+  {
+    id: 1,
+    title: '欢迎新用户',
+    content: '欢迎加入我们的平台，祝您使用愉快！',
+    type: 'text',
+    targetType: 'all',
+    status: 'sent',
+    sendTime: '2024-01-15 10:00:00',
+    createTime: '2024-01-15 09:30:00',
+    updateTime: '2024-01-15 10:00:00',
+    senderName: '管理员',
+  },
+  {
+    id: 2,
+    title: '活动邀请',
+    content: '本周六有精彩的线下活动，快来参加吧！',
+    type: 'activity',
+    imageUrl: 'https://picsum.photos/400/200?random=30',
+    actionText: '立即报名',
+    actionUrl: '/operation/activityList',
+    targetType: 'all',
+    status: 'draft',
+    createTime: '2024-01-14 14:00:00',
+    updateTime: '2024-01-14 14:00:00',
+    senderName: '运营员1',
+  },
+  {
+    id: 3,
+    title: '新功能上线',
+    content: '我们上线了新的搜索功能，让您更方便找到喜欢的内容。',
+    type: 'mixed',
+    imageUrl: 'https://picsum.photos/400/200?random=31',
+    targetType: 'all',
+    status: 'sent',
+    sendTime: '2024-01-13 16:30:00',
+    createTime: '2024-01-13 15:00:00',
+    updateTime: '2024-01-13 16:30:00',
+    senderName: '市场专员',
+  },
+  {
+    id: 4,
+    title: '系统维护通知',
+    content: '今晚10点至凌晨2点将进行系统维护，期间可能影响您的使用，请提前做好准备。',
+    type: 'text',
+    targetType: 'all',
+    status: 'sending',
+    createTime: '2024-01-12 09:00:00',
+    updateTime: '2024-01-12 09:00:00',
+    senderName: '管理员',
+  },
+];
+
+// 用户 mock 数据
+const userMock: User[] = [
+  {
+    id: 1,
+    username: 'user001',
+    nickname: '测试用户1',
+    avatar: 'https://picsum.photos/40/40?random=40',
+  },
+  {
+    id: 2,
+    username: 'user002',
+    nickname: '测试用户2',
+    avatar: 'https://picsum.photos/40/40?random=41',
+  },
+  {
+    id: 3,
+    username: 'user003',
+    nickname: '测试用户3',
+    avatar: 'https://picsum.photos/40/40?random=42',
+  },
+];
+
 const MessageManagementPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [users, setUsers] = useState<User[]>([]);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [previewMessage, setPreviewMessage] = useState<Message | null>(null);
 
-  // 获取消息列表
+  // 获取消息列表（使用 mock 数据）
   const fetchMessages = async (params?: any) => {
     setLoading(true);
     try {
-      const response = await MessageService.queryMessagePage({
-        current: params?.current || 1,
-        pageSize: params?.pageSize || 10,
-        title: params?.title,
-        type: params?.type,
-        status: params?.status,
-        startTime: params?.startTime,
-        endTime: params?.endTime,
-        senderName: params?.senderName,
-      });
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // 使用 mock 数据，根据参数过滤
+      let filteredData = [...messageMock];
+      if (params?.title) {
+        filteredData = filteredData.filter((item) =>
+          item.title.includes(params.title)
+        );
+      }
+      if (params?.type) {
+        filteredData = filteredData.filter((item) => item.type === params.type);
+      }
+      if (params?.status) {
+        filteredData = filteredData.filter((item) => item.status === params.status);
+      }
       return {
-        data: response.data || [],
-        total: response.total || 0,
+        data: filteredData,
+        total: filteredData.length,
         success: true,
       };
     } catch (error) {
@@ -75,20 +155,23 @@ const MessageManagementPage: React.FC = () => {
     }
   };
 
-  // 获取用户列表
+  // 获取用户列表（使用 mock 数据）
   const fetchUsers = async () => {
     try {
-      const response = await MessageService.getUserList();
-      setUsers(response.data || []);
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // 使用 mock 数据
+      setUsers([...userMock]);
     } catch (error) {
       message.error('获取用户列表失败');
     }
   };
 
-  // 删除消息
+  // 删除消息（使用 mock 数据）
   const handleDelete = async (id: number) => {
     try {
-      await MessageService.deleteMessage(id);
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
       message.success('删除成功');
       fetchMessages();
     } catch (error) {
@@ -96,10 +179,11 @@ const MessageManagementPage: React.FC = () => {
     }
   };
 
-  // 发送消息
+  // 发送消息（使用 mock 数据）
   const handleSend = async (id: number) => {
     try {
-      await MessageService.sendMessage({ id, targetType: 'all' });
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
       message.success('发送成功');
       fetchMessages();
     } catch (error) {

@@ -105,17 +105,7 @@ export const request: RequestConfig = {
   ],
 };
 
-// 路由守卫
-const whiteRoutes = ['/login'];
+// 路由守卫已移除，现在可以直接访问所有页面
 export const onRouteChange = ({ location }) => {
-  const pathname = location.pathname;
-
-  // 检查需要认证的路由
-  if (!whiteRoutes.some((route) => pathname.startsWith(route))) {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      // 取消当前导航并跳转到登录页
-      history.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
-    }
-  }
+  // 路由守卫已禁用，所有页面都可以直接访问
 };
