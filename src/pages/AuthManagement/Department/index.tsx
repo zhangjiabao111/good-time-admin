@@ -1,8 +1,3 @@
-import {
-  deleteDepartment,
-  postList,
-  updateDepartment,
-} from '@/services/authManage/department';
 import type { DepartmentInfo } from '@/types/asset';
 import {
   DeleteOutlined,
@@ -16,6 +11,7 @@ import { history } from '@umijs/max';
 import { Button, message, Popconfirm, Space, Switch } from 'antd';
 import dayjs from 'dayjs';
 import { useCallback, useRef, useState } from 'react';
+import { departmentMock } from '@/mock';
 
 const AddAsset = () => {
   return (
@@ -43,34 +39,23 @@ const Department: React.FC = () => {
   >({});
 
   const handleRequest = useCallback(async (params: any) => {
-    const res = await postList({
-      pageNo: params.current,
-      pageSize: params.pageSize,
-    });
+    // 模拟 API 延迟
+    await new Promise((resolve) => setTimeout(resolve, 300));
     return {
       success: true,
-      data: (res?.data?.records || []) as unknown as DepartmentInfo[],
-      total: res?.data?.total || 0,
+      data: departmentMock as unknown as DepartmentInfo[],
+      total: departmentMock.length,
     };
   }, []);
 
   const handleToggleStatus = async (record: DepartmentInfo) => {
     try {
       setLoadingSwichers({ ...loadingSwichers, [record.id]: true });
-      const res = await updateDepartment({
-        id: record.id,
-        status: record.status === 1 ? 0 : 1,
-        name: record.name,
-        functionDescription: record.functionDescription,
-      });
-      if (res.code === 200) {
-        message.success(record.status === 0 ? '启用成功' : '禁用成功');
-        actionRef.current?.reload();
-        setLoadingSwichers({ ...loadingSwichers, [record.id]: false });
-      } else {
-        message.error(record.status === 0 ? '启用失败' : '禁用失败');
-        setLoadingSwichers({ ...loadingSwichers, [record.id]: false });
-      }
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      message.success(record.status === 0 ? '启用成功' : '禁用成功');
+      actionRef.current?.reload();
+      setLoadingSwichers({ ...loadingSwichers, [record.id]: false });
     } catch (error) {
       message.error(record.status === 0 ? '启用失败' : '禁用失败');
       setLoadingSwichers({ ...loadingSwichers, [record.id]: false });
@@ -82,13 +67,10 @@ const Department: React.FC = () => {
       return;
     }
     try {
-      const res = await deleteDepartment(id);
-      if (res.code === 200) {
-        message.success('删除成功');
-        actionRef.current?.reload();
-      } else {
-        message.error('删除失败');
-      }
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      message.success('删除成功');
+      actionRef.current?.reload();
     } catch (error) {
       message.error('删除失败');
     }
