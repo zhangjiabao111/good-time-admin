@@ -1,15 +1,9 @@
 import { history } from '@umijs/max';
 import { Button, Card, Form, Input, message } from 'antd';
-import { useEffect } from 'react';
 import styles from './index.less';
 
 const Login: React.FC = () => {
   const [form] = Form.useForm();
-
-  useEffect(() => {
-    // 自动跳转到首页，不需要登录
-    history.push('/assetsManagement/assetSystem');
-  }, []);
 
   const handleLogin = (values: {
     username: string;
