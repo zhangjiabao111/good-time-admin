@@ -8,7 +8,7 @@ import {
   ProFormText,
   ProFormTextArea,
 } from '@ant-design/pro-components';
-import { request, useNavigate } from '@umijs/max';
+import { useNavigate } from '@umijs/max';
 import { Card, Space, message } from 'antd';
 import React from 'react';
 
@@ -46,13 +46,11 @@ const ActivityCreatePage: React.FC = () => {
     { label: '娱乐', value: '娱乐' },
   ];
 
-  // 保存活动
+  // 保存活动（使用 mock 数据）
   const handleSave = async (values: Activity) => {
     try {
-      await request('/activity/create', {
-        method: 'POST',
-        data: values,
-      });
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 500));
       message.success('活动创建成功');
       navigate('/operation/activityList');
     } catch (error) {

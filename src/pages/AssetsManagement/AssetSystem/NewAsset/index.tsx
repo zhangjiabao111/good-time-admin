@@ -1,6 +1,4 @@
 import { ASSET_SUB_TYPE_OPTIONS, ASSET_TYPE_OPTIONS } from '@/constants';
-import { postAdd } from '@/services/admin/bosszichanzhifumokuai';
-import { postBatchUpload } from '@/services/user/batchUpload';
 import type { CreateAssetParams } from '@/types/asset';
 import { UploadOutlined } from '@ant-design/icons';
 import {
@@ -28,22 +26,13 @@ const NewAsset: React.FC = () => {
   const [previewVisible, setPreviewVisible] = useState(false);
   const [previewImage, setPreviewImage] = useState('');
 
-  // 处理表单提交
+  // 处理表单提交（使用 mock 数据）
   const handleSubmit = useCallback(
     async (values: CreateAssetParams) => {
       try {
         console.log('表单数据:', values);
-
-        // 转换数据格式以匹配API要求
-        const apiData = {
-          ...values,
-          subType: values.subType as any, // 临时类型转换
-          logoUrl: fileList[0]?.url || fileList[0]?.response, // 使用上传的图片URL
-        };
-
-        // 调用API创建资产
-        await postAdd(apiData);
-
+        // 模拟 API 延迟
+        await new Promise((resolve) => setTimeout(resolve, 500));
         message.success('资产创建成功！');
         navigate('/AssetsManagement/AssetSystem');
       } catch (error) {
@@ -51,7 +40,7 @@ const NewAsset: React.FC = () => {
         console.error('创建资产失败:', error);
       }
     },
-    [navigate, fileList],
+    [navigate],
   );
 
   // 处理返回操作
@@ -76,7 +65,7 @@ const NewAsset: React.FC = () => {
     return true;
   };
 
-  // 自定义上传处理
+  // 自定义上传处理（使用 mock 数据）
   const customRequest = async (options: any) => {
     const { file, onSuccess, onError } = options;
 
@@ -100,22 +89,15 @@ const NewAsset: React.FC = () => {
         });
       }, 200);
 
-      // 使用FormData格式上传文件
-      const formData = new FormData();
-      formData.append('files', file);
-
-      // 调用批量上传API
-      const response = await postBatchUpload(formData);
+      // 模拟上传成功，使用随机图片 URL
+      await new Promise((resolve) => setTimeout(resolve, 1000));
 
       clearInterval(progressInterval);
       setUploadProgress(100);
 
-      if (response?.data?.length > 0) {
-        onSuccess(response.data[0]);
-        message.success('文件上传成功！');
-      } else {
-        throw new Error('上传失败');
-      }
+      const randomImageUrl = `https://picsum.photos/400/400?random=${Date.now()}`;
+      onSuccess(randomImageUrl);
+      message.success('文件上传成功！');
     } catch (error) {
       console.error('上传失败:', error);
       onError(error);

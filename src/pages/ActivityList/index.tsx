@@ -7,7 +7,7 @@ import {
   PlusOutlined,
 } from '@ant-design/icons';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { history, request } from '@umijs/max';
+import { history } from '@umijs/max';
 import {
   Button,
   Image,
@@ -22,6 +22,7 @@ import {
 import { TableProps } from 'antd/lib';
 import dayjs from 'dayjs';
 import React, { useEffect, useState } from 'react';
+import { activityMock, reviewMock } from '@/mock';
 
 // 活动数据类型
 interface Activity {
@@ -77,21 +78,17 @@ const ActivityListPage: React.FC = () => {
 
   const { TextArea } = Input;
 
-  // 获取活动列表
+  // 获取活动列表（使用 mock 数据）
   const fetchActivities = async ({
     current: pageNo = 1,
     pageSize = 10,
   } = {}) => {
     setLoading(true);
     try {
-      const response = await request('/activity/page', {
-        method: 'POST',
-        data: {
-          pageNo,
-          pageSize,
-        },
-      });
-      setDataSource(response.records || []);
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // 使用 mock 数据
+      setDataSource([...activityMock]);
     } catch (error) {
       message.error('获取活动列表失败');
     } finally {
@@ -99,13 +96,11 @@ const ActivityListPage: React.FC = () => {
     }
   };
 
-  // 审批活动
+  // 审批活动（使用 mock 数据）
   const handleApprove = async (id: number, approved: boolean) => {
     try {
-      await request('/bossOfflineEvent/backEndApprove', {
-        method: 'POST',
-        data: { id, approved },
-      });
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
       message.success(approved ? '审批通过' : '审批拒绝');
       fetchActivities();
     } catch (error) {
@@ -113,12 +108,11 @@ const ActivityListPage: React.FC = () => {
     }
   };
 
-  // 删除活动
+  // 删除活动（使用 mock 数据）
   const handleDelete = async (id: number) => {
     try {
-      await request(`/bossOfflineEvent/activities/${id}`, {
-        method: 'DELETE',
-      });
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
       message.success('删除成功');
       fetchActivities();
     } catch (error) {
@@ -126,36 +120,54 @@ const ActivityListPage: React.FC = () => {
     }
   };
 
-  // 获取活动评价
+  // 获取活动评价（使用 mock 数据）
   const fetchReviews = (activityId: number | undefined = currentActivityId) => {
     if (!activityId) return;
     setCurrentActivityId(activityId);
     setReviewsLoading(true);
-    const data = {
-      current: tableParams.pagination.current,
-      size: tableParams.pagination.pageSize,
-      activityId,
-    };
-    request('/activityEvaluate/page', {
-      method: 'GET',
-      data,
-    })
-      .then((response) => {
-        setReviews(response?.data?.records || []);
+    
+    // 模拟 API 延迟
+    setTimeout(() => {
+      try {
+        // 使用 mock 数据，将 mock 数据转换为符合页面格式的数据
+        const formattedReviews = reviewMock.map((item) => ({
+          id: item.id,
+          userId: item.userId,
+          userName: item.userName,
+          status: item.status === '存在' ? 1 : 2,
+          activityEvaluateItemList: item.scores ? [
+            { item: 0, rating: item.scores.total || 0 },
+            { item: 1, rating: item.scores.item || 0 },
+            { item: 2, rating: item.scores.atmosphere || 0 },
+            { item: 3, rating: item.scores.duration || 0 },
+            { item: 4, rating: item.scores.cost || 0 },
+            { item: 5, rating: item.scores.people || 0 },
+          ] : [],
+          evaluateContent: item.text,
+          activityEvaluateImageList: item.images?.map((img) => ({ imgUrl: img })) || [],
+          rating: item.leaderScore,
+          createTime: '2024-01-15 10:30:00',
+          tourLeaderReply: item.leaderReply,
+          replyTime: '2024-01-16 09:00:00',
+          deleteUser: item.operator,
+          deleteTime: item.status === '已删除' ? '2024-01-15 14:00:00' : undefined,
+          deleteReason: item.status === '已删除' ? '内容违规' : undefined,
+        }));
+        
+        setReviews(formattedReviews);
         setTableParams({
           pagination: {
-            current: response?.data?.current,
-            pageSize: response?.data?.size,
-            total: response?.data?.total,
+            current: 1,
+            pageSize: 10,
+            total: formattedReviews.length,
           },
         });
-      })
-      .catch(() => {
+      } catch (error) {
         message.error('获取评价失败');
-      })
-      .finally(() => {
+      } finally {
         setReviewsLoading(false);
-      });
+      }
+    }, 300);
   };
 
   const openReviewModal = (activityId: number | undefined) => {
@@ -210,21 +222,14 @@ const ActivityListPage: React.FC = () => {
     if (!deleteCommentReason) {
       message.error('请填写删除原因');
     } else {
-      const data = {
-        id: operationRow?.id,
-        deleteReason: deleteCommentReason,
-      };
-      const res = await request('/activityEvaluate/del', {
-        method: 'POST',
-        data,
-      });
-      if (res.code === 200) {
+      try {
+        // 模拟 API 延迟
+        await new Promise((resolve) => setTimeout(resolve, 300));
         message.success('删除成功');
         fetchReviews();
-        //TODO 提交删除信息
         setDeleteCommentModalVisible(false);
-      } else {
-        message.error(res.msg);
+      } catch (error) {
+        message.error('删除失败');
       }
     }
   };

@@ -1,4 +1,3 @@
-import MessageService from '@/services/message';
 import {
   ArrowLeftOutlined,
   DeleteOutlined,
@@ -49,6 +48,28 @@ interface User {
   avatar?: string;
 }
 
+// 用户 mock 数据
+const userMock: User[] = [
+  {
+    id: 1,
+    username: 'user001',
+    nickname: '测试用户1',
+    avatar: 'https://picsum.photos/40/40?random=40',
+  },
+  {
+    id: 2,
+    username: 'user002',
+    nickname: '测试用户2',
+    avatar: 'https://picsum.photos/40/40?random=41',
+  },
+  {
+    id: 3,
+    username: 'user003',
+    nickname: '测试用户3',
+    avatar: 'https://picsum.photos/40/40?random=42',
+  },
+];
+
 const MessageCreatePage: React.FC = () => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
@@ -57,21 +78,26 @@ const MessageCreatePage: React.FC = () => {
   const [previewVisible, setPreviewVisible] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>('');
 
-  // 获取用户列表
+  // 获取用户列表（使用 mock 数据）
   const fetchUsers = async () => {
     try {
-      const response = await MessageService.getUserList();
-      setUsers(response.data || []);
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // 使用 mock 数据
+      setUsers([...userMock]);
     } catch (error) {
       message.error('获取用户列表失败');
     }
   };
 
-  // 图片上传处理
+  // 图片上传处理（使用 mock 数据）
   const handleImageUpload = async (file: any) => {
     try {
-      const response = await MessageService.uploadImage(file);
-      setImageUrl(response.url);
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      // 模拟上传成功，使用随机图片 URL
+      const randomImageUrl = `https://picsum.photos/400/200?random=${Date.now()}`;
+      setImageUrl(randomImageUrl);
       message.success('图片上传成功');
       return false; // 阻止默认上传行为
     } catch (error) {
@@ -109,18 +135,14 @@ const MessageCreatePage: React.FC = () => {
     setPreviewVisible(true);
   };
 
-  // 保存草稿
+  // 保存草稿（使用 mock 数据）
   const handleSaveDraft = async () => {
     try {
       const values = await form.validateFields();
       setLoading(true);
 
-      await MessageService.addMessage({
-        ...values,
-        imageUrl,
-        targetUsers: selectedUsers,
-        status: 'draft',
-      });
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
 
       message.success('草稿保存成功');
       history.push('/messageManagement');
@@ -131,26 +153,14 @@ const MessageCreatePage: React.FC = () => {
     }
   };
 
-  // 发送消息
+  // 发送消息（使用 mock 数据）
   const handleSend = async () => {
     try {
       const values = await form.validateFields();
       setLoading(true);
 
-      // 先创建消息
-      const response = await MessageService.addMessage({
-        ...values,
-        imageUrl,
-        targetUsers: selectedUsers,
-        status: 'sent',
-      });
-
-      // 然后发送消息
-      await MessageService.sendMessage({
-        id: response.id,
-        targetUsers: selectedUsers,
-        targetType: values.targetType,
-      });
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 500));
 
       message.success('消息发送成功');
       history.push('/messageManagement');
