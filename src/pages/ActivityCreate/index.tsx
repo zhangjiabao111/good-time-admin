@@ -1,3 +1,4 @@
+import { activityMock } from '@/mock';
 import {
   PageContainer,
   ProForm,
@@ -8,9 +9,9 @@ import {
   ProFormText,
   ProFormTextArea,
 } from '@ant-design/pro-components';
-import { request, useNavigate } from '@umijs/max';
+import { useNavigate, useParams } from '@umijs/max';
 import { Card, Space, message } from 'antd';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 // 活动数据类型
 interface Activity {
@@ -38,6 +39,10 @@ interface Activity {
 
 const ActivityCreatePage: React.FC = () => {
   const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+  const [form] = ProForm.useForm();
+  const [loading, setLoading] = useState(false);
+  const isEdit = !!id;
 
   // 活动目的选项
   const purposeOptions = [
@@ -46,17 +51,62 @@ const ActivityCreatePage: React.FC = () => {
     { label: '娱乐', value: '娱乐' },
   ];
 
-  // 保存活动
+  // 获取活动详情（使用 mock 数据）
+  const fetchActivityDetail = async () => {
+    if (!id) return;
+
+    setLoading(true);
+    try {
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // 使用 mock 数据
+      const activity = activityMock.find((item) => item.id === Number(id));
+      if (activity) {
+        // 转换活动流程数据格式
+        const activityProcessStr = activity.activityProcess
+          ? activity.activityProcess
+              .map(
+                (item) =>
+                  `${item.startTime}-${item.endTime} ${item.content}`,
+              )
+              .join('\n')
+          : '';
+
+        form.setFieldsValue({
+          title: activity.title,
+          target: activity.purpose,
+          needFee: activity.needFee,
+          fee: activity.fee,
+          startTimeStamp: activity.startTimeStamp,
+          endTimeStamp: activity.endTimeStamp,
+          signUpEndTimeStamp: activity.registrationDeadline
+            ? new Date(activity.registrationDeadline).getTime()
+            : null,
+          city: activity.location,
+          addressDetail: activity.addressDetail,
+          minNumber: activity.minNumber,
+          maxNumber: activity.maxNumber,
+          registrationConditions: activity.registrationConditions,
+          content: activityProcessStr,
+          mainImageUrl: activity.images?.join(','),
+        });
+      }
+    } catch (error) {
+      message.error('获取活动详情失败');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 保存活动（使用 mock 数据）
   const handleSave = async (values: Activity) => {
     try {
-      await request('/activity/create', {
-        method: 'POST',
-        data: values,
-      });
-      message.success('活动创建成功');
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      message.success(isEdit ? '活动修改成功' : '活动创建成功');
       navigate('/operation/activityList');
     } catch (error) {
-      message.error('活动创建失败');
+      message.error(isEdit ? '活动修改失败' : '活动创建失败');
     }
   };
 
@@ -65,8 +115,14 @@ const ActivityCreatePage: React.FC = () => {
     navigate('/operation/activityList');
   };
 
+  useEffect(() => {
+    if (isEdit) {
+      fetchActivityDetail();
+    }
+  }, [id]);
+
   return (
-    <PageContainer title="发布新活动" onBack={handleBack}>
+    <PageContainer title={isEdit ? '编辑活动' : '发布新活动'} onBack={handleBack} loading={loading}>
       <Card>
         <ProForm<Activity>
           onFinish={handleSave}

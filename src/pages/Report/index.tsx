@@ -1,6 +1,5 @@
 import { RedoOutlined, SearchOutlined } from '@ant-design/icons';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
-import { request } from '@umijs/max';
 import {
   Button,
   Card,
@@ -17,6 +16,7 @@ import {
 } from 'antd';
 import dayjs from 'dayjs';
 import React, { useEffect, useState } from 'react';
+import { reportMock } from '@/mock';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -92,23 +92,35 @@ const ReportListPage: React.FC = () => {
     pageNo: 1,
     pageSize: 10,
   });
-  // 获取举报列表
+  // 获取举报列表（使用 mock 数据）
   const fetchReports = async (params?: any) => {
     setLoading(true);
     try {
-      const response = await request('/user/report/query/page', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI3NjAxNDIzMDk2MzQzNDcwMDgiLCJpYXQiOjE3NjIyNDYxMjMsImV4cCI6MTc2MjMzMjUyM30.Nhs3e1KpXOwQSw-dnpem4jbfBzvtQVgdpiqYZLOEXMQ`,
-        },
-        data: {
-          pageNo: pageinfo.pageNo,
-          pageSize: pageinfo.pageSize,
-          ...params,
-        },
-      });
-      setDataSource(response?.records || []);
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // 使用 mock 数据
+      let filteredData = [...reportMock];
+      
+      // 根据查询参数过滤数据（模拟搜索功能）
+      if (params) {
+        if (params.reporterUserId) {
+          filteredData = filteredData.filter(
+            (item) => item.reporterUserId.includes(params.reporterUserId)
+          );
+        }
+        if (params.reportedUserId) {
+          filteredData = filteredData.filter(
+            (item) => item.reportedUserId.includes(params.reportedUserId)
+          );
+        }
+        if (params.reportReason) {
+          filteredData = filteredData.filter(
+            (item) => item.reportType === params.reportReason
+          );
+        }
+      }
+      
+      setDataSource(filteredData);
     } catch (error) {
       message.error('获取举报列表失败');
     } finally {

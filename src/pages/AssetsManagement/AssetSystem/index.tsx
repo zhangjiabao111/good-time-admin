@@ -1,4 +1,3 @@
-import { postList } from '@/services/admin/bosszichanzhifumokuai';
 import type { AssetInfo } from '@/types/asset';
 import { EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ProColumns } from '@ant-design/pro-components';
@@ -6,6 +5,46 @@ import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { history } from '@umijs/max';
 import { Button, Image, Space, Typography } from 'antd';
 import { useCallback } from 'react';
+
+// 资产 mock 数据
+const assetMock: AssetInfo[] = [
+  {
+    productId: 'ASSET001',
+    name: 'VIP会员月卡',
+    type: '会员服务',
+    subType: '月卡',
+    price: 99,
+    minNum: 1,
+    maxNum: 10,
+    description: 'VIP会员月卡，享受专属特权和优惠',
+    logoUrl: 'https://picsum.photos/80/80?random=20',
+    validDays: 30,
+  },
+  {
+    productId: 'ASSET002',
+    name: 'VIP会员年卡',
+    type: '会员服务',
+    subType: '年卡',
+    price: 999,
+    minNum: 1,
+    maxNum: 5,
+    description: 'VIP会员年卡，享受专属特权和优惠，购买更划算',
+    logoUrl: 'https://picsum.photos/80/80?random=21',
+    validDays: 365,
+  },
+  {
+    productId: 'ASSET003',
+    name: '钻石会员',
+    type: '会员服务',
+    subType: '钻石',
+    price: 1999,
+    minNum: 1,
+    maxNum: 3,
+    description: '钻石会员，享受最高级别的服务和特权',
+    logoUrl: 'https://picsum.photos/80/80?random=22',
+    validDays: 365,
+  },
+];
 
 const columns: ProColumns<AssetInfo>[] = [
   {
@@ -97,14 +136,12 @@ const AddAsset = () => {
 
 const AssetSystem: React.FC = () => {
   const handleRequest = useCallback(async (params: any) => {
-    const res = await postList({
-      pageNo: params.current,
-      pageSize: params.pageSize,
-    });
+    // 模拟 API 延迟
+    await new Promise((resolve) => setTimeout(resolve, 300));
     return {
       success: true,
-      data: (res?.data?.records || []) as unknown as AssetInfo[],
-      total: res?.data?.total || 0,
+      data: assetMock as unknown as AssetInfo[],
+      total: assetMock.length,
     };
   }, []);
 

@@ -1,42 +1,81 @@
-import { CityConfig, cityConfigApi } from '@/services/cityConfig';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { history } from '@umijs/max';
 import { Button, message, Popconfirm, Space, Tag } from 'antd';
 import React, { useEffect, useState } from 'react';
 
+// 城市配置数据类型
+interface CityConfig {
+  id?: number;
+  cityName: string;
+  cityCode: string;
+  cityDescription: string;
+  isEnabled: boolean;
+  createTime?: string;
+  updateTime?: string;
+}
+
+// 城市配置 mock 数据
+const cityConfigMock: CityConfig[] = [
+  {
+    id: 1,
+    cityName: '北京',
+    cityCode: 'BJ',
+    cityDescription: '首都北京，政治文化中心，线下活动丰富多样',
+    isEnabled: true,
+    createTime: '2024-01-01 10:00:00',
+    updateTime: '2024-01-01 10:00:00',
+  },
+  {
+    id: 2,
+    cityName: '上海',
+    cityCode: 'SH',
+    cityDescription: '国际大都市，经济金融中心，活动资源丰富',
+    isEnabled: true,
+    createTime: '2024-01-01 10:00:00',
+    updateTime: '2024-01-01 10:00:00',
+  },
+  {
+    id: 3,
+    cityName: '深圳',
+    cityCode: 'SZ',
+    cityDescription: '科技创新之城，年轻活力，线下活动活跃',
+    isEnabled: false,
+    createTime: '2024-01-01 10:00:00',
+    updateTime: '2024-01-01 10:00:00',
+  },
+  {
+    id: 4,
+    cityName: '广州',
+    cityCode: 'GZ',
+    cityDescription: '千年商都，美食之都，文化底蕴深厚',
+    isEnabled: true,
+    createTime: '2024-01-02 11:00:00',
+    updateTime: '2024-01-02 11:00:00',
+  },
+  {
+    id: 5,
+    cityName: '杭州',
+    cityCode: 'HZ',
+    cityDescription: '人间天堂，互联网产业发达，创新氛围浓厚',
+    isEnabled: true,
+    createTime: '2024-01-03 09:30:00',
+    updateTime: '2024-01-03 09:30:00',
+  },
+];
+
 const CityConfigPage: React.FC = () => {
   const [dataSource, setDataSource] = useState<CityConfig[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // 获取城市配置列表
+  // 获取城市配置列表（使用 mock 数据）
   const fetchCityConfigs = async () => {
     setLoading(true);
     try {
-      const response = await cityConfigApi.getCityConfigList();
-      console.log('原始响应数据:', response);
-
-      let cityList: CityConfig[] = [];
-
-      // 处理不同的响应格式
-      if (response && response.data) {
-        if (Array.isArray(response.data)) {
-          cityList = response.data;
-        } else if ((response.data as any).list) {
-          cityList = (response.data as any).list;
-        } else if ((response.data as any).data) {
-          cityList = (response.data as any).data;
-        }
-      } else if (Array.isArray(response)) {
-        cityList = response;
-      }
-
-      console.log('处理后的城市列表:', cityList);
-      setDataSource(cityList);
-
-      if (cityList.length === 0) {
-        message.info('暂无城市数据');
-      }
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // 使用 mock 数据
+      setDataSource([...cityConfigMock]);
     } catch (error: any) {
       console.error('获取城市配置失败:', error);
       message.error(`获取城市配置失败: ${error.message || '未知错误'}`);
@@ -45,10 +84,11 @@ const CityConfigPage: React.FC = () => {
     }
   };
 
-  // 删除城市配置
+  // 删除城市配置（使用 mock 数据）
   const handleDelete = async (id: number) => {
     try {
-      await cityConfigApi.deleteCityConfig(id);
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
       message.success('删除成功');
       fetchCityConfigs();
     } catch (error) {
@@ -56,10 +96,11 @@ const CityConfigPage: React.FC = () => {
     }
   };
 
-  // 切换城市状态
+  // 切换城市状态（使用 mock 数据）
   const handleToggleStatus = async (record: CityConfig) => {
     try {
-      await cityConfigApi.modifyCityStatus(record.id!, !record.isEnabled);
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
       message.success(record.isEnabled ? '已关闭' : '已开启');
       fetchCityConfigs();
     } catch (error) {

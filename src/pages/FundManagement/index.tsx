@@ -1,10 +1,3 @@
-import {
-  approveWithdraw,
-  getAccountInfo,
-  getConsumeRecord,
-  getWithdrawList,
-  getWithdrawRecord,
-} from '@/services/fundManagement';
 import type {
   AccountInfo,
   ConsumeRecord,
@@ -24,6 +17,12 @@ import {
   message,
 } from 'antd';
 import { useState } from 'react';
+import {
+  accountMock,
+  withdrawMock,
+  consumeMock,
+  withdrawDetailMock,
+} from '@/mock';
 
 const { TabPane } = Tabs;
 
@@ -51,7 +50,7 @@ const FundManagement = () => {
   >([]);
   const [withdrawRecordLoading, setWithdrawRecordLoading] = useState(false);
 
-  // 搜索账户信息
+  // 搜索账户信息（使用 mock 数据）
   const handleSearchAccount = async () => {
     if (!userId) {
       message.warning('请输入用户ID');
@@ -59,8 +58,13 @@ const FundManagement = () => {
     }
     setLoading(true);
     try {
-      const response = await getAccountInfo({ userId });
-      setAccountData(response.data || []);
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // 使用 mock 数据，根据用户ID过滤
+      const filteredData = accountMock.filter((item) =>
+        item.userId.includes(userId)
+      );
+      setAccountData(filteredData as unknown as AccountInfo[]);
     } catch (error) {
       message.error('查询失败');
     } finally {
@@ -68,13 +72,15 @@ const FundManagement = () => {
     }
   };
 
-  // 查看消费记录
+  // 查看消费记录（使用 mock 数据）
   const handleViewConsumeRecord = async (record: AccountInfo) => {
     setConsumeLoading(true);
     setConsumeModalVisible(true);
     try {
-      const response = await getConsumeRecord({ userId: record.userId });
-      setConsumeRecords(response.data || []);
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // 使用 mock 数据
+      setConsumeRecords(consumeMock as unknown as ConsumeRecord[]);
     } catch (error) {
       message.error('获取消费记录失败');
     } finally {
@@ -82,13 +88,15 @@ const FundManagement = () => {
     }
   };
 
-  // 查看提现记录
+  // 查看提现记录（使用 mock 数据）
   const handleViewWithdrawRecord = async (record: AccountInfo) => {
     setWithdrawRecordLoading(true);
     setWithdrawRecordModalVisible(true);
     try {
-      const response = await getWithdrawRecord({ userId: record.userId });
-      setWithdrawRecords(response.data || []);
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // 使用 mock 数据
+      setWithdrawRecords(withdrawDetailMock as unknown as WithdrawDetailRecord[]);
     } catch (error) {
       message.error('获取提现记录失败');
     } finally {
@@ -96,14 +104,20 @@ const FundManagement = () => {
     }
   };
 
-  // 获取提现列表
+  // 获取提现列表（使用 mock 数据）
   const fetchWithdrawList = async (searchUserId?: string) => {
     setLoading(true);
     try {
-      const response = await getWithdrawList({
-        userId: searchUserId || userId,
-      });
-      setWithdrawData(response.data || []);
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // 使用 mock 数据，根据用户ID过滤
+      let filteredData = [...withdrawMock];
+      if (searchUserId || userId) {
+        filteredData = filteredData.filter((item) =>
+          item.userId.includes(searchUserId || userId)
+        );
+      }
+      setWithdrawData(filteredData as unknown as WithdrawRecord[]);
     } catch (error) {
       message.error('查询失败');
     } finally {
@@ -126,15 +140,13 @@ const FundManagement = () => {
     setApproveModalVisible(true);
   };
 
-  // 提交审批
+  // 提交审批（使用 mock 数据）
   const handleSubmitApprove = async (action: 'approve' | 'reject') => {
     if (!currentRecord) return;
 
     try {
-      await approveWithdraw({
-        id: currentRecord.id,
-        action,
-      });
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
       message.success(action === 'approve' ? '审批通过' : '已驳回');
       setApproveModalVisible(false);
       fetchWithdrawList();
