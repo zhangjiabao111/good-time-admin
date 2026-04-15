@@ -1,9 +1,3 @@
-import {
-  deleteMember,
-  getDepartmentList,
-  postList,
-  updateMember,
-} from '@/services/authManage/member';
 import type { DepartmentInfo, MemberInfo } from '@/types/asset';
 import {
   DeleteOutlined,
@@ -17,10 +11,55 @@ import { useNavigate } from '@umijs/max';
 import { Button, message, Popconfirm, Space, Switch } from 'antd';
 import dayjs from 'dayjs';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { departmentMock } from '@/mock';
 
 interface ActionType {
   reload: (resetPageIndex?: boolean) => void;
 }
+
+// 成员 mock 数据
+const memberMock: MemberInfo[] = [
+  {
+    id: 1,
+    username: 'admin',
+    name: '管理员',
+    email: 'admin@example.com',
+    departmentId: 1,
+    status: 1,
+    addTime: '2024-01-01 10:00:00',
+    lastLoginTime: '2024-01-15 14:30:00',
+  },
+  {
+    id: 2,
+    username: 'operator1',
+    name: '运营员1',
+    email: 'operator1@example.com',
+    departmentId: 2,
+    status: 1,
+    addTime: '2024-01-02 11:00:00',
+    lastLoginTime: '2024-01-14 16:45:00',
+  },
+  {
+    id: 3,
+    username: 'operator2',
+    name: '运营员2',
+    email: 'operator2@example.com',
+    departmentId: 2,
+    status: 0,
+    addTime: '2024-01-03 09:30:00',
+    lastLoginTime: '2024-01-10 08:20:00',
+  },
+  {
+    id: 4,
+    username: 'marketer',
+    name: '市场专员',
+    email: 'marketer@example.com',
+    departmentId: 3,
+    status: 1,
+    addTime: '2024-01-04 14:00:00',
+    lastLoginTime: '2024-01-15 10:15:00',
+  },
+];
 
 const Member: React.FC = () => {
   const navigate = useNavigate();
@@ -31,26 +70,17 @@ const Member: React.FC = () => {
   >({});
 
   useEffect(() => {
-    const fetchDepartmentList = async () => {
-      const res = await getDepartmentList();
-      setDepartmentList(res?.data || []);
-    };
-    fetchDepartmentList();
+    // 使用 mock 数据
+    setDepartmentList(departmentMock as unknown as DepartmentInfo[]);
   }, []);
 
   const handleToggleEnabled = useCallback(async (record: MemberInfo) => {
     try {
       setLoadingSwichers((prev) => ({ ...prev, [record.id]: true }));
-      const res = await updateMember({
-        id: record.id,
-        status: record.status === 1 ? 0 : 1,
-      });
-      if (res.code === 200) {
-        message.success(record.status === 1 ? '禁用成功' : '启用成功');
-        actionRef.current?.reload();
-      } else {
-        message.error(record.status === 1 ? '禁用失败' : '启用失败');
-      }
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      message.success(record.status === 1 ? '禁用成功' : '启用成功');
+      actionRef.current?.reload();
       setLoadingSwichers((prev) => ({ ...prev, [record.id]: false }));
     } catch (error) {
       message.error(record.status === 1 ? '禁用失败' : '启用失败');
@@ -63,13 +93,10 @@ const Member: React.FC = () => {
       return;
     }
     try {
-      const res = await deleteMember(String(id));
-      if (res.code === 200) {
-        message.success('删除成功');
-        actionRef.current?.reload();
-      } else {
-        message.error('删除失败');
-      }
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      message.success('删除成功');
+      actionRef.current?.reload();
     } catch (error) {
       message.error('删除失败');
     }
@@ -167,16 +194,24 @@ const Member: React.FC = () => {
   ];
 
   const handleRequest = async (params: any) => {
-    const res = await postList({
-      pageNo: params.current,
-      pageSize: params.pageSize,
-      name: params.name,
-      departmentId: params.departmentId,
-    });
+    // 模拟 API 延迟
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    // 使用 mock 数据，根据参数过滤
+    let filteredData = [...memberMock];
+    if (params.name) {
+      filteredData = filteredData.filter((item) =>
+        item.name.includes(params.name)
+      );
+    }
+    if (params.departmentId) {
+      filteredData = filteredData.filter(
+        (item) => item.departmentId === params.departmentId
+      );
+    }
     return {
       success: true,
-      data: (res?.data?.records || []) as unknown as MemberInfo[],
-      total: res?.data?.total || 0,
+      data: filteredData as unknown as MemberInfo[],
+      total: filteredData.length,
     };
   };
 
