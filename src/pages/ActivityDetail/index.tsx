@@ -1,6 +1,5 @@
 import { CheckOutlined, CloseOutlined, EditOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
-import { request } from '@umijs/max';
 import {
   Button,
   Card,
@@ -42,20 +41,73 @@ interface Activity {
   updateTime: string;
 }
 
+// 活动详情 mock 数据
+const activityDetailMock: Activity = {
+  id: 1,
+  title: '周末登山活动 - 香山公园',
+  isFree: false,
+  fee: 99,
+  feeDetail: '包含保险和领队服务费',
+  startTime: '2024-01-20 08:00:00',
+  endTime: '2024-01-20 18:00:00',
+  registrationDeadline: '2024-01-18 23:59:59',
+  location: '香山公园',
+  locationDetail: '东门集合',
+  purpose: '户外运动、交友',
+  minParticipants: 5,
+  maxParticipants: 30,
+  registrationConditions: '身体健康，适合户外运动',
+  activityProcess: [
+    {
+      startTime: '2024-01-20 08:00:00',
+      endTime: '2024-01-20 08:30:00',
+      content: '集合签到，发放物资',
+    },
+    {
+      startTime: '2024-01-20 08:30:00',
+      endTime: '2024-01-20 12:00:00',
+      content: '登山活动',
+    },
+    {
+      startTime: '2024-01-20 12:00:00',
+      endTime: '2024-01-20 13:30:00',
+      content: '山顶休息、午餐',
+    },
+    {
+      startTime: '2024-01-20 13:30:00',
+      endTime: '2024-01-20 16:30:00',
+      content: '下山活动',
+    },
+    {
+      startTime: '2024-01-20 16:30:00',
+      endTime: '2024-01-20 18:00:00',
+      content: '活动总结，解散',
+    },
+  ],
+  status: 'pending',
+  currentParticipants: 15,
+  images: [
+    'https://picsum.photos/400/300?random=50',
+    'https://picsum.photos/400/300?random=51',
+    'https://picsum.photos/400/300?random=52',
+  ],
+  createTime: '2024-01-10 10:00:00',
+  updateTime: '2024-01-10 10:00:00',
+};
+
 const ActivityDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [activity, setActivity] = useState<Activity | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // 获取活动详情
+  // 获取活动详情（使用 mock 数据）
   const fetchActivityDetail = async () => {
     setLoading(true);
     try {
-      const response = await request(`/bossOfflineEvent/detail`, {
-        method: 'GET',
-        params: { id },
-      });
-      setActivity(response.data);
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // 使用 mock 数据
+      setActivity({ ...activityDetailMock, id: Number(id) || 1 });
     } catch (error) {
       message.error('获取活动详情失败');
     } finally {
@@ -63,15 +115,21 @@ const ActivityDetailPage: React.FC = () => {
     }
   };
 
-  // 审批活动
+  // 审批活动（使用 mock 数据）
   const handleApprove = async (approved: boolean) => {
     try {
-      await request('/bossOfflineEvent/backEndApprove', {
-        method: 'POST',
-        data: { id: Number(id), approved },
-      });
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
       message.success(approved ? '审批通过' : '审批拒绝');
-      fetchActivityDetail();
+      // 更新活动状态
+      setActivity((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: approved ? 'approved' : 'rejected',
+            }
+          : null
+      );
     } catch (error) {
       message.error('审批失败');
     }

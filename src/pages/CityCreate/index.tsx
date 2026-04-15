@@ -5,9 +5,9 @@ import {
   ProFormText,
   ProFormTextArea,
 } from '@ant-design/pro-components';
-import { request, useNavigate } from '@umijs/max';
+import { useNavigate, useParams } from '@umijs/max';
 import { Card, Space, message } from 'antd';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 // 城市配置数据类型
 interface CityConfig {
@@ -19,6 +19,55 @@ interface CityConfig {
   createTime?: string;
   updateTime?: string;
 }
+
+// 城市配置 mock 数据
+const cityConfigMock: CityConfig[] = [
+  {
+    id: 1,
+    cityName: '北京',
+    cityCode: '010',
+    cityDescription: '首都北京，政治文化中心，线下活动丰富多样',
+    isEnabled: true,
+    createTime: '2024-01-01 10:00:00',
+    updateTime: '2024-01-01 10:00:00',
+  },
+  {
+    id: 2,
+    cityName: '上海',
+    cityCode: '021',
+    cityDescription: '国际大都市，经济金融中心，活动资源丰富',
+    isEnabled: true,
+    createTime: '2024-01-01 10:00:00',
+    updateTime: '2024-01-01 10:00:00',
+  },
+  {
+    id: 3,
+    cityName: '深圳',
+    cityCode: '0755',
+    cityDescription: '科技创新之城，年轻活力，线下活动活跃',
+    isEnabled: false,
+    createTime: '2024-01-01 10:00:00',
+    updateTime: '2024-01-01 10:00:00',
+  },
+  {
+    id: 4,
+    cityName: '广州',
+    cityCode: '020',
+    cityDescription: '千年商都，美食之都，文化底蕴深厚',
+    isEnabled: true,
+    createTime: '2024-01-02 11:00:00',
+    updateTime: '2024-01-02 11:00:00',
+  },
+  {
+    id: 5,
+    cityName: '杭州',
+    cityCode: '0571',
+    cityDescription: '人间天堂，互联网产业发达，创新氛围浓厚',
+    isEnabled: true,
+    createTime: '2024-01-03 09:30:00',
+    updateTime: '2024-01-03 09:30:00',
+  },
+];
 
 // 预定义的城市列表（使用区号）
 const CITY_OPTIONS = [
@@ -62,20 +111,47 @@ const CITY_OPTIONS = [
 
 const CityCreatePage: React.FC = () => {
   const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
   const [form] = ProForm.useForm();
+  const [loading, setLoading] = useState(false);
   const [, setSelectedCityCode] = useState<string>('');
+  const isEdit = !!id;
 
-  // 保存城市配置
+  // 获取城市详情（使用 mock 数据）
+  const fetchCityDetail = async () => {
+    if (!id) return;
+
+    setLoading(true);
+    try {
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // 使用 mock 数据
+      const city = cityConfigMock.find((item) => item.id === Number(id));
+      if (city) {
+        form.setFieldsValue({
+          cityName: city.cityName,
+          cityCode: city.cityCode,
+          cityDescription: city.cityDescription,
+        });
+        // 设置选中的城市代码
+        setSelectedCityCode(city.cityCode);
+      }
+    } catch (error) {
+      message.error('获取城市详情失败');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 保存城市配置（使用 mock 数据）
   const handleSave = async (values: CityConfig) => {
     try {
-      await request('/bossOfflineEvent/offlineCities', {
-        method: 'POST',
-        data: values,
-      });
-      message.success('城市配置创建成功');
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      message.success(isEdit ? '城市配置修改成功' : '城市配置创建成功');
       navigate('/operation/cityConfig');
     } catch (error) {
-      message.error('城市配置创建失败');
+      message.error(isEdit ? '城市配置修改失败' : '城市配置创建失败');
     }
   };
 
@@ -96,8 +172,14 @@ const CityCreatePage: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    if (isEdit) {
+      fetchCityDetail();
+    }
+  }, [id]);
+
   return (
-    <PageContainer title="新增城市配置" onBack={handleBack}>
+    <PageContainer title={isEdit ? '编辑城市配置' : '新增城市配置'} onBack={handleBack} loading={loading}>
       <Card>
         <ProForm<CityConfig>
           form={form}

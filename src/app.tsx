@@ -3,6 +3,8 @@
 // 全局初始化数据配置，用于 Layout 用户信息和权限初始化
 
 import { history, RequestConfig } from '@umijs/max';
+import { Avatar, Dropdown, Space, Typography } from 'antd';
+import React from 'react';
 
 // 更多信息见文档：https://umijs.org/docs/api/runtime-config#getinitialstate
 export async function getInitialState(): Promise<{
@@ -10,22 +12,32 @@ export async function getInitialState(): Promise<{
   logo: string;
 }> {
   return {
-    name: '@umijs/max',
+    name: '管理员',
     logo: 'https://img.alicdn.com/tfs/TB1YHEpwUT1gK0jSZFhXXaAtVXa-28-27.svg',
   };
 }
 
 export const layout = ({ initialState }: { initialState: any }) => {
+  // 退出登录处理
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    history.push('/login');
+  };
+
+  // 下拉菜单的选项
+  const menuItems = [
+    {
+      key: 'logout',
+      label: '退出登录',
+      onClick: handleLogout,
+    },
+  ];
+
   return {
     logo: 'https://img.alicdn.com/tfs/TB1YHEpwUT1gK0jSZFhXXaAtVXa-28-27.svg',
     menu: { locale: false },
     fixedHeader: true,
     layout: 'mix',
-    avatarProps: {
-      src: initialState.logo,
-      size: 'small',
-      title: initialState.name,
-    },
     headerTitleRender: () => {
       return (
         <div
@@ -38,6 +50,20 @@ export const layout = ({ initialState }: { initialState: any }) => {
         >
           缘拾管理系统
         </div>
+      );
+    },
+    // 自定义右侧内容，显示用户头像和下拉菜单
+    rightContentRender: () => {
+      return (
+        <Dropdown menu={{ items: menuItems }} placement="bottomRight">
+          <Space style={{ cursor: 'pointer' }}>
+            <Avatar
+              src="https://img.alicdn.com/tfs/TB1YHEpwUT1gK0jSZFhXXaAtVXa-28-27.svg"
+              size="small"
+            />
+            <Typography.Text>管理员</Typography.Text>
+          </Space>
+        </Dropdown>
       );
     },
   };
@@ -105,17 +131,7 @@ export const request: RequestConfig = {
   ],
 };
 
-// 路由守卫
-const whiteRoutes = ['/login'];
+// 路由守卫已移除，现在可以直接访问所有页面
 export const onRouteChange = ({ location }) => {
-  const pathname = location.pathname;
-
-  // 检查需要认证的路由
-  if (!whiteRoutes.some((route) => pathname.startsWith(route))) {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      // 取消当前导航并跳转到登录页
-      history.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
-    }
-  }
+  // 路由守卫已禁用，所有页面都可以直接访问
 };

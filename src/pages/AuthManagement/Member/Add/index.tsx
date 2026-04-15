@@ -1,10 +1,5 @@
-import {
-  addMember,
-  getDepartmentList,
-  getMemberById,
-  updateMember,
-} from '@/services/authManage/member';
 import type { DepartmentInfo, MemberInfo } from '@/types/asset';
+import { departmentMock } from '@/mock';
 import {
   PageContainer,
   ProForm,
@@ -16,6 +11,50 @@ import { useMatch, useNavigate } from '@umijs/max';
 import { Card, Space, Spin, message } from 'antd';
 import React, { useEffect, useState } from 'react';
 
+// 成员 mock 数据
+const memberDetailMock: MemberInfo[] = [
+  {
+    id: 1,
+    username: 'admin',
+    name: '管理员',
+    email: 'admin@example.com',
+    departmentId: 1,
+    status: 1,
+    addTime: '2024-01-01 10:00:00',
+    lastLoginTime: '2024-01-15 14:30:00',
+  },
+  {
+    id: 2,
+    username: 'operator1',
+    name: '运营员1',
+    email: 'operator1@example.com',
+    departmentId: 2,
+    status: 1,
+    addTime: '2024-01-02 11:00:00',
+    lastLoginTime: '2024-01-14 16:45:00',
+  },
+  {
+    id: 3,
+    username: 'operator2',
+    name: '运营员2',
+    email: 'operator2@example.com',
+    departmentId: 2,
+    status: 0,
+    addTime: '2024-01-03 09:30:00',
+    lastLoginTime: '2024-01-10 08:20:00',
+  },
+  {
+    id: 4,
+    username: 'marketer',
+    name: '市场专员',
+    email: 'marketer@example.com',
+    departmentId: 3,
+    status: 1,
+    addTime: '2024-01-04 14:00:00',
+    lastLoginTime: '2024-01-15 10:15:00',
+  },
+];
+
 const AddMember: React.FC = () => {
   const navigate = useNavigate();
   const matchUpdate = useMatch('/authManagement/member/update/:id');
@@ -26,19 +65,34 @@ const AddMember: React.FC = () => {
   const [initialValues, setInitialValues] = useState<Partial<MemberInfo>>({});
 
   useEffect(() => {
-    const fetchDepartmentList = async () => {
-      const res = await getDepartmentList();
-      setDepartmentList(res?.data || []);
-    };
-    fetchDepartmentList();
+    // 使用 mock 数据
+    setDepartmentList(departmentMock as unknown as DepartmentInfo[]);
   }, []);
+
+  // 获取成员详情（使用 mock 数据）
+  const getMemberByIdMock = (id: string) => {
+    return memberDetailMock.find((item) => item.id === Number(id)) || {
+      id: Number(id),
+      username: 'unknown',
+      name: '未知成员',
+      email: '',
+      departmentId: 1,
+      status: 1,
+      addTime: '',
+      lastLoginTime: '',
+    };
+  };
 
   useEffect(() => {
     const fetchInitialData = async () => {
       if (isUpdate && matchUpdate?.params?.id) {
         try {
-          const res = await getMemberById(matchUpdate.params.id as string);
-          const memberData = res?.data;
+          // 模拟 API 延迟
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          // 使用 mock 数据
+          const memberData = getMemberByIdMock(
+            matchUpdate.params.id as string,
+          );
           if (memberData) {
             setInitialValues({
               name: memberData.name || '',
@@ -60,37 +114,15 @@ const AddMember: React.FC = () => {
     navigate('/authManagement/member');
   };
 
+  // 提交表单（使用 mock 数据）
   const handleSubmit = async (values: any) => {
     try {
-      if (isAdd) {
-        const res = await addMember({
-          name: values.name,
-          username: values.username,
-          password: values.password,
-          departmentId: values.departmentId,
-        });
-        if (res.code === 200) {
-          message.success('新增成功');
-          setTimeout(() => {
-            navigate('/authManagement/member');
-          }, 1000);
-        } else {
-          message.error('新增失败');
-        }
-      } else {
-        const res = await updateMember({
-          id: Number(matchUpdate?.params?.id),
-          ...values,
-        });
-        if (res.code === 200) {
-          message.success('更新成功');
-          setTimeout(() => {
-            navigate('/authManagement/member');
-          }, 1000);
-        } else {
-          message.error('更新失败');
-        }
-      }
+      // 模拟 API 延迟
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      message.success(isAdd ? '新增成功' : '更新成功');
+      setTimeout(() => {
+        navigate('/authManagement/member');
+      }, 1000);
     } catch (e) {
       message.error(isAdd ? '新增失败' : '更新失败');
     }
